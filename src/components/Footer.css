@@ -1,0 +1,104 @@
+/*
+ * Sidfoten: sidan slutar där den började, i rymden. Arket med sidans delar slutar med rundade
+ * hörn (Closing.css), och bakom det ligger samma stjärnhimmel som i telefonen i första vyn, med
+ * jorden vid horisonten. Himlen är mörk i alla ljuslägen, så texten här har egna ljusa färger.
+ */
+
+.footer {
+  /*
+   * Hur långt sidfoten har kommit in i fönstret, från 0 till 1 (Footer.tsx). Utan skript, och för
+   * den som har bett om mindre rörelse, är den 1: jorden står då uppgången från början.
+   */
+  --rise: 1;
+
+  position: relative;
+  /* Under arket ovanför, vars rundade hörn skjuter in över himlen. */
+  z-index: 1;
+  margin-top: calc(var(--sheet-radius) * -1);
+  padding-top: var(--sheet-radius);
+  overflow: hidden;
+  background: var(--space);
+  color: #aab4c3;
+  font-size: 0.85rem;
+  color-scheme: dark;
+}
+
+/* Raden med liten text, lika bred som delarna ovanför. */
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 2rem;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 5vw, 4.5rem) 0;
+}
+
+/* Raden om hur sidan är byggd tar platsen som blir över, så att länkarna hamnar längst ut. */
+.footer__made {
+  flex: 1 1 auto;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+}
+
+.footer__links a {
+  color: #f5f5f7;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.footer__links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footer :focus-visible {
+  outline-color: var(--sky-accent);
+}
+
+/* Rymden under raden: tacket, och jorden som går upp under det. */
+.footer__space {
+  display: grid;
+  justify-items: center;
+  padding-top: clamp(2.5rem, 9vh, 5.5rem);
+}
+
+/* Tacket tonar fram när jorden har börjat gå upp. */
+.footer__thanks {
+  padding: 0 1.25rem;
+  color: #f5f5f7;
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+  opacity: clamp(0, calc(var(--rise) * 2.4 - 0.9), 1);
+  translate: 0 calc((1 - var(--rise)) * 1.5rem);
+}
+
+/*
+ * Horisonten: en canvas över hela bredden. Jorden ligger lägre ner tills sidfoten har kommit in i
+ * fönstret och går upp med scrollningen (--rise).
+ */
+.horizon {
+  display: block;
+  width: 100%;
+  height: clamp(9.5rem, 21vw, 20rem);
+  margin-top: clamp(0.5rem, 2vh, 1.5rem);
+  translate: 0 calc((1 - var(--rise)) * 42%);
+}
+
+/* Rörelsen hinner ifatt scrollningen mjukt i stället för att följa den steg för steg. */
+@media (prefers-reduced-motion: no-preference) {
+  .footer__thanks,
+  .horizon {
+    transition:
+      translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.5s ease;
+  }
+}
