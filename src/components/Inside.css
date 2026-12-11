@@ -1,0 +1,325 @@
+/*
+ * Det man ser inne i telefonen: text om hur Toli är byggt, bredvid jordgloben och sedan en
+ * telefon med appen. Lagret ligger över himlen men under den stora telefonens ram, tonar fram när
+ * ramen har lämnat vyn och följer sedan scrollningen (från scrollZoom.ts):
+ *
+ *   --inside   0 tills skärmen fyller vyn, sedan upp till 1
+ *   --step     steget som visas: 0 är jordgloben, 1 till 3 appens vyer. Decimalerna är bytet
+ *              mellan två steg
+ *   --at       steget som en text eller en vy hör till (sätts i Inside.tsx och AppScreens.tsx)
+ *
+ * Rymden bakom är mörk i alla ljuslägen, så texten är alltid ljus.
+ */
+
+.inside {
+  --inside-text: #f5f5f7;
+  --inside-soft: rgb(245 245 247 / 0.72);
+  --inside-line: rgb(255 255 255 / 0.16);
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 7svh, 4.5rem) clamp(1.25rem, 5vw, 4.5rem);
+  color: var(--inside-text);
+  /* Innan man är inne ska det osynliga inte ta emot klick. */
+  pointer-events: none;
+}
+
+/*
+ * Jordgloben tonar bort under bytet till första steget, medan telefonen kommer in. Bara själva
+ * globen: Mapbox logga och källhänvisning står kvar i vyns hörn, för kartan i telefonen.
+ */
+.sky :is(.mapboxgl-canvas-container, .globe--drawn) {
+  opacity: clamp(0, calc(1 - var(--step, 0) * 1.7), 1);
+}
+
+/* Texten: en ruta per steg på samma plats, och flikarna under dem */
+
+.inside__text {
+  display: grid;
+  gap: 2rem;
+}
+
+.inside__panels {
+  display: grid;
+}
+
+/*
+ * En ruta syns när scrollningen är vid dess steg. Den tonar ut under första halvan av bytet till
+ * nästa steg medan den glider uppåt, och nästa kommer in underifrån under andra halvan.
+ */
+.inside__panel {
+  --near: clamp(0, calc(1 - max(var(--step, 0) - var(--at), var(--at) - var(--step, 0)) * 2), 1);
+
+  grid-area: 1 / 1;
+  opacity: var(--near);
+  translate: 0 calc((var(--at) - var(--step, 0)) * 2.5rem);
+}
+
+/* Bara rutan som syns går att markera text i. */
+.hero[data-inside][data-step='0'] .inside__panel:nth-child(1),
+.hero[data-inside][data-step='1'] .inside__panel:nth-child(2),
+.hero[data-inside][data-step='2'] .inside__panel:nth-child(3),
+.hero[data-inside][data-step='3'] .inside__panel:nth-child(4),
+.hero[data-inside] .inside__tabs {
+  pointer-events: auto;
+}
+
+/* På vägen in kommer raderna en efter en, lite förskjutna, medan man scrollar. */
+.inside__panel > *,
+.inside__tabs {
+  --shown: clamp(0, calc((var(--inside, 0) - var(--after, 0)) / 0.55), 1);
+
+  opacity: var(--shown);
+  translate: 0 calc((1 - var(--shown)) * 1.1rem);
+}
+
+.inside__panel > :nth-child(2) {
+  --after: 0.1;
+}
+
+.inside__panel > :nth-child(3) {
+  --after: 0.2;
+}
+
+.inside__panel > :nth-child(4),
+.inside__tabs {
+  --after: 0.3;
+}
+
+.inside__eyebrow {
+  margin-bottom: 0.9rem;
+  color: var(--sky-accent);
+  font-size: clamp(1rem, 0.92rem + 0.3vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.inside__title {
+  font-size: clamp(2rem, min(1.2rem + 3vw, 8svh), 3.75rem);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.inside__title--part {
+  font-size: clamp(1.75rem, min(1.1rem + 2.2vw, 6.5svh), 3rem);
+}
+
+.inside__lead {
+  max-width: 31rem;
+  margin-top: 1.25rem;
+  color: var(--inside-soft);
+  font-size: clamp(1.02rem, 0.94rem + 0.4vw, 1.25rem);
+  line-height: 1.45;
+  letter-spacing: 0.004em;
+}
+
+/* Teknikerna bakom en del, som små brickor. */
+.inside__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.inside__tags li {
+  padding: 0.28rem 0.75rem;
+  border: 1px solid var(--inside-line);
+  border-radius: 999px;
+  color: var(--inside-soft);
+  font-size: 0.82rem;
+}
+
+/* Flikarna: ett steg var, och den som visas är ifylld. */
+.inside__tabs {
+  display: flex;
+  justify-self: start;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid var(--inside-line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.inside__tabs button {
+  padding: 0.42rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--inside-soft);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.inside__tabs button:hover {
+  color: var(--inside-text);
+}
+
+.inside__tabs button[aria-pressed='true'] {
+  background: var(--inside-text);
+  color: #111214;
+}
+
+.inside__tabs button:focus-visible {
+  outline: 2px solid var(--sky-accent);
+  outline-offset: 2px;
+}
+
+/* Globens plats med sträckan som ritas just nu under, och på samma plats telefonen med appen */
+
+.inside__view {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+}
+
+/* Bara ett mått: här ställer inzoomningen jordgloben, så stor att hela syns. */
+.inside__globe {
+  width: min(100%, 70svh);
+  aspect-ratio: 1;
+}
+
+.inside__leg {
+  color: var(--inside-soft);
+  font-size: 0.92rem;
+  white-space: nowrap;
+  opacity: calc(var(--inside, 0) * clamp(0, calc(1 - var(--step, 0) * 1.7), 1));
+}
+
+/* Telefonen kommer in underifrån under bytet till första steget, medan globen tonar bort. */
+.inside__phone {
+  --arrived: clamp(0, calc((var(--step, 0) - 0.3) / 0.7), 1);
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: min(80svh, 47rem);
+  aspect-ratio: 9 / 19.5;
+  opacity: var(--arrived);
+  translate: -50% calc(-50% + (1 - var(--arrived)) * 2.5rem);
+  scale: calc(0.95 + var(--arrived) * 0.05);
+}
+
+.inside__phone .device {
+  height: 100%;
+}
+
+/* Smala fönster: globen eller telefonen överst, flikarna under den och sist texten. */
+@media (max-width: 56rem) {
+  .inside {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0.9rem;
+    padding-block: 1.75rem 2.75rem;
+  }
+
+  .inside__view {
+    order: -1;
+    align-content: center;
+    gap: 0.7rem;
+    min-height: 50svh;
+  }
+
+  .inside__globe {
+    width: min(78%, 36svh);
+  }
+
+  .inside__phone {
+    height: min(50svh, calc((100vw - 4rem) * 19.5 / 9));
+  }
+
+  .inside__text {
+    gap: 0.9rem;
+  }
+
+  .inside__tabs {
+    order: -1;
+    justify-self: center;
+  }
+
+  .inside__tabs button {
+    padding: 0.4rem 0.62rem;
+    font-size: 0.8rem;
+  }
+
+  .inside__eyebrow {
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  .inside__title,
+  .inside__title--part {
+    font-size: clamp(1.4rem, 6vw, 1.85rem);
+  }
+
+  .inside__lead {
+    margin-top: 0.55rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .inside__tags {
+    margin-top: 0.75rem;
+  }
+
+  .inside__tags li {
+    padding: 0.2rem 0.65rem;
+    font-size: 0.78rem;
+  }
+}
+
+/* Låga fönster: det viktigaste ska rymmas, så brickorna får stå tillbaka. */
+@media (max-width: 56rem) and (max-height: 46rem), (max-height: 36rem) {
+  .inside__tags,
+  .inside__leg {
+    display: none;
+  }
+
+  .inside__view {
+    min-height: 44svh;
+  }
+
+  .inside__phone {
+    height: min(44svh, calc((100vw - 4rem) * 19.5 / 9));
+  }
+
+  .inside__globe {
+    width: min(70%, 32svh);
+  }
+}
+
+/* Utan rörelse byts stegen med en kort övertoning i stället för att följa scrollningen. */
+@media (prefers-reduced-motion: reduce) {
+  .inside__panel,
+  .inside__phone,
+  .inside__leg,
+  .sky :is(.mapboxgl-canvas-container, .globe--drawn) {
+    transition: opacity 0.25s ease;
+  }
+
+  .inside__panel {
+    translate: none;
+  }
+
+  .inside__phone {
+    translate: -50% -50%;
+    scale: 1;
+  }
+}
