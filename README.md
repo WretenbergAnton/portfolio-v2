@@ -1,6 +1,48 @@
-# Portfolio v2
+# Anton Wretenberg – portfolio
 
-Anton Wretenbergs portfolio, byggd med [Vite](https://vite.dev/), [React](https://react.dev/) och TypeScript.
+[![CI](https://github.com/WretenbergAnton/portfolio-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/WretenbergAnton/portfolio-v2/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-58c4dc?logo=react&logoColor=white)
+![TypeScript 7](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-9135ff?logo=vite&logoColor=white)
+![Mapbox GL JS 3](https://img.shields.io/badge/Mapbox_GL_JS-3-4264fb?logo=mapbox&logoColor=white)
+
+Jag designar och bygger appar och hemsidor. Det här är koden till min portfolio: en sida som visar hur jag arbetar i stället för att bara beskriva det.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.webp">
+  <img src="docs/hero-light.webp" alt="Sidans första vy: rubriken Jag designar och bygger appar och hemsidor, bredvid en telefon med jordgloben på skärmen">
+</picture>
+
+## Det här finns på sidan
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/inside.webp" alt="Inne i telefonen: en av appens vyer bredvid en text om hur den är byggd"></td>
+    <td width="50%"><img src="docs/skills.webp" alt="Rutorna med det jag kan: design, tillgänglighet, kartor och animation"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Första vyn.</b> En telefon med jordgloben på skärmen. När man scrollar zoomar sidan in i telefonen, och stegen där inne visar hur appen Toli är byggd. Appens vyer är återskapade i HTML och CSS.</td>
+    <td valign="top"><b>Det jag kan.</b> Sju rutor som var och en är byggd med det den handlar om: kontrast som räknas ut i webbläsaren, en karta ritad i kod, kort som rör sig med en fjäderkurva och en layout som läggs om med container queries.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/projects.webp" alt="Projekten: SeventyFive med tre skärmbilder i en solfjäder"></td>
+    <td><img src="docs/footer.webp" alt="Sidans slut: ett visitkort, och under det jorden vid horisonten mot en stjärnhimmel"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Projekt.</b> SeventyFive visas stort, med tre skärmbilder som står som telefoner i en solfjäder. Zero, Filmbläddraren och Tipsly har en ruta var.</td>
+    <td valign="top"><b>Kontakt och sidfot.</b> Ett visitkort som står vridet i rummet och följer pekaren. Sidan slutar i rymden, där jorden stiger upp vid horisonten.</td>
+  </tr>
+</table>
+
+## Så är den byggd
+
+- **React 19, TypeScript och Vite 8.** Inget komponentbibliotek och inget animationsbibliotek. Allt utseende och all rörelse är egen CSS och egen kod.
+- **Kartan** är Mapbox Standard, med resan som egna lager. Går kartan inte att visa ritas jordgloben i stället på en canvas med d3-geo.
+- **Inzoomningen** räknas ut på ett enda ställe, ur hur långt man har scrollat. Telefonen, skärmen och globen håller därför takten med varandra.
+- **Ljust och mörkt läge.** Sidan följer enhetens inställning tills man väljer själv. Färgerna är registrerade CSS-variabler (`@property`), så de tonar mjukt mellan lägena.
+- **Tillgänglighet.** Textens kontrast är uppmätt mot WCAG AA, menyer och knappar går att styra med tangentbordet, och sidan rättar sig efter `prefers-reduced-motion`.
+- **Responsivt** med container queries: rutorna läggs om efter sin egen bredd, inte efter fönstrets.
+- **Kontroller.** Oxlint, typkontroll och bygge körs i GitHub Actions vid varje ändring.
 
 ## Kom igång
 
@@ -19,38 +61,77 @@ När sidan publiceras ska `VITE_MAPBOX_TOKEN` sättas där den byggs. Använd d�
 
 ## Kommandon
 
-| Kommando          | Vad det gör                                   |
-| ----------------- | --------------------------------------------- |
-| `npm run dev`     | Startar utvecklingsservern med hot reload     |
-| `npm run build`   | Typkollar och bygger sidan till `dist/`       |
-| `npm run preview` | Förhandsvisar den byggda sidan lokalt         |
-| `npm run lint`    | Kör Oxlint på koden                           |
+| Kommando          | Vad det gör                               |
+| ----------------- | ----------------------------------------- |
+| `npm run dev`     | Startar utvecklingsservern med hot reload |
+| `npm run build`   | Typkollar och bygger sidan till `dist/`   |
+| `npm run preview` | Förhandsvisar den byggda sidan lokalt     |
+| `npm run lint`    | Kör Oxlint på koden                       |
 
 ## Struktur
 
-- `index.html` – sidans skal, titel och metadata. Läser också in det sparade ljusläget före första bilden
-- `src/App.tsx` – sidan: headern, första vyn, det jag kan och fler projekt
-- `src/theme.ts` – ljuslägena (Gryning, Dag, Skymning, Natt) och vilket som är valt
-- `src/index.css` – typsnitt, och varje ljusläges färger för sidan, rutorna och jordgloben
-- `src/components/Header.tsx` – headern som svävar i överkanten och glider upp ur bild när man scrollar nedåt
-- `src/components/ThemeMenu.tsx` – menyn i headern där man väljer ljusläge
-- `src/components/Hero.tsx` – första vyn: texten om mig, och telefonen som zoomas in när man scrollar
-- `src/components/scrollZoom.ts` – inzoomningen: var telefonen, skärmen och globen är för en viss scrollning
-- `src/components/Inside.tsx` – det man ser inne i telefonen när man har zoomat in: hur Toli är byggt, i steg som följer scrollningen
-- `src/components/AppScreens.tsx` – en telefon med tre av Tolis vyer, återskapade i HTML och CSS som bilder
-- `src/components/mapLook.ts` – kartans utseende, gemensamt för jordgloben och kartan i appens ruttvy
-- `src/components/Skills.tsx` – det jag är bra på, under första vyn: sju rutor som var och en visar sin sak och lutar sig mot pekaren
-- `src/components/DesignLayers.tsx`, `ContrastDemo.tsx`, `MiniMap.tsx`, `CardFlow.tsx`, `Pipeline.tsx`, `Reflow.tsx` och `CodeSample.tsx` – det som rutorna visar: ett gränssnitt isärdraget i sina lager, textens kontrast uträknad på plats, resan på en karta som ligger som en platta i rummet, en rad kort som bläddrar, en pipeline som kör, en sida som läggs om efter bredden och ett utdrag ur sidans egen kod
-- `src/components/TechBanner.tsx`, `techs.ts` och `techLogos.ts` – banderollen längst ner där teknikerna rullar förbi med sina loggor, och bladet med alla som glider upp när man trycker på den. Brickorna på bladet vänder sig när man trycker på dem och visar vad jag kan i tekniken
-- `src/components/Projects.tsx` och `projectList.ts` – fler projekt, under det jag kan: ett stort med tre skärmbilder som står i en solfjäder, och tre mindre i rad. Texterna, länkarna och bilderna står i `projectList.ts`
+<details>
+<summary>Var varje del av sidan finns i koden</summary>
+
+**Sidan och det som delas**
+
+- `index.html` – sidans skal, titel och metadata. Sätter också ljust eller mörkt före första bilden
+- `src/App.tsx` – sidan: headern, första vyn, det jag kan, projekten, kontakten och sidfoten
+- `src/theme.ts` – ljust eller mörkt läge: vilket som gäller, och att valet sparas
+- `src/index.css` – typsnitt, och färgerna i varje läge för sidan, rutorna och jordgloben
+- `src/contact.ts` – namn, mejladress och länkar, på ett ställe
 - `src/components/Section.css` och `cardMotion.ts` – det som delarna under första vyn har gemensamt: rubriken, rutnätet, rutornas utseende, och hur rutorna tonar in och lutar sig mot pekaren
-- `src/assets/projects/` – skärmbilderna till projekten
+- `src/components/Menu.css` och `useMenu.ts` – det som en utfällbar meny behöver
+
+**Headern**
+
+- `src/components/Header.tsx` – headern som svävar i överkanten, med länkar till sidans delar. Den glider upp ur bild när man scrollar nedåt
+- `src/components/ThemeSwitch.tsx` – knappen som byter mellan ljust och mörkt
+
+**Första vyn**
+
+- `src/components/Hero.tsx` – texten om mig, och telefonen som zoomas in när man scrollar
+- `src/components/scrollZoom.ts` – inzoomningen: var telefonen, skärmen och globen är för en viss scrollning
 - `src/components/Phone.tsx` – telefonens ram. Skärmen är ett hål mot himlen bakom
+- `src/components/Inside.tsx` – det man ser inne i telefonen: hur Toli är byggt, i steg som följer scrollningen
+- `src/components/AppScreens.tsx` – en telefon med tre av Tolis vyer, återskapade i HTML och CSS
 - `src/components/ContactMenu.tsx` – knappen "Kontakta mig" och menyn med sätten att mejla
-- `src/components/Menu.css` och `useMenu.ts` – det som de två menyerna har gemensamt
+
+**Jordgloben**
+
 - `src/components/Globe.tsx` – väljer jordglob: kartan från Mapbox, eller den ritade som reserv
 - `src/components/MapGlobe.tsx` och `DrawnGlobe.tsx` – de två jordgloberna
-- `src/components/globePalette.ts` – jordglobens utseende i det valda ljusläget
+- `src/components/earth.ts` – jordklotet ritat på en canvas, som den ritade globen och sidfotens horisont delar
 - `src/components/route.ts` – resan på globen: resmålen och hur den rör sig
 - `src/components/JourneyLeg.tsx` – bildtexten som visar sträckan som ritas just nu
+- `src/components/globePalette.ts` och `mapLook.ts` – globens och kartans utseende i ljust och i mörkt
+
+**Det jag kan**
+
+- `src/components/Skills.tsx` – sju rutor som var och en visar sin sak
+- `src/components/DesignLayers.tsx`, `ContrastDemo.tsx`, `MiniMap.tsx`, `CardFlow.tsx`, `Pipeline.tsx`, `Reflow.tsx` och `CodeSample.tsx` – det som rutorna visar
+- `src/components/contrast.ts` – kontrasten mellan två färger enligt WCAG. Rutan om tillgänglighet räknar med den, och rutan om TypeScript visar koden
+- `src/components/TechBanner.tsx`, `techs.ts` och `techLogos.ts` – banderollen där teknikerna rullar förbi, och bladet med alla som glider upp när man trycker på den
+
+**Projekt, kontakt och sidfot**
+
+- `src/components/Projects.tsx` och `projectList.ts` – projekten. Texterna, länkarna och bilderna står i `projectList.ts`
+- `src/assets/projects/` – skärmbilderna till projekten
+- `src/components/Closing.tsx` – avslutningen, med visitkortet
+- `src/components/Footer.tsx` och `Horizon.tsx` – sidfoten, och jorden vid horisonten
+
+**Runt omkring**
+
+- `.github/workflows/ci.yml` – kontrollerna som körs vid varje ändring
+- `docs/` – bilderna i den här filen
 - `public/` – statiska filer som favicon
+
+</details>
+
+## Vad som är kvar
+
+Det som återstår innan sidan publiceras står som [ärenden](https://github.com/WretenbergAnton/portfolio-v2/issues), samlade under milstolpen [v1.0.0 – Launch](https://github.com/WretenbergAnton/portfolio-v2/milestone/3).
+
+## Byggd tillsammans med Claude
+
+Jag står för idéerna, designen och besluten. Koden har jag skrivit tillsammans med [Claude Code](https://claude.com/claude-code), som därför står som medförfattare i commit-historiken.
