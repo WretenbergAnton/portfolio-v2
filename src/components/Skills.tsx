@@ -147,7 +147,7 @@ export function Skills() {
             card={cards.code}
             size="third"
             place={2}
-            note="Jag håller hög kodstandard: typad kod, tydliga namn och små delar som gör en sak var. Raderna är hämtade ur sidans egen kod."
+            note="Jag håller hög kodstandard: typad kod, tydliga namn och små delar som gör en sak var. Raderna är hämtade ur sidans egen kod: de räknar ut kontrasten i rutan om tillgänglighet."
           >
             <CodeSample />
           </SkillCard>

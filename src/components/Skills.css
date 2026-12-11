@@ -932,7 +932,7 @@
   box-shadow: var(--card-drop);
   color: var(--text-soft);
   font:
-    500 clamp(0.5rem, 2.8cqi, 0.8rem) / 1.7 ui-monospace,
+    500 clamp(0.5rem, 2.7cqi, 0.8rem) / 1.7 ui-monospace,
     'SF Mono',
     SFMono-Regular,
     Menlo,
@@ -956,7 +956,7 @@
   color: var(--accent-text);
 }
 
-.code__string {
+.code__number {
   color: var(--card-good);
 }
 
