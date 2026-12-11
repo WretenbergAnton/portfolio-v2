@@ -1,0 +1,60 @@
+/* Kontaktknappen, mejlmenyn som fälls ut ovanför den och slöjan som lägger sig över resten av sidan. */
+
+.contact {
+  position: relative;
+}
+
+/* Knappen ligger över slöjan och förblir skarp. */
+.contact .button {
+  position: relative;
+  z-index: 1;
+}
+
+.contact .button[aria-expanded='true'] {
+  background: var(--text);
+}
+
+.button__chevron {
+  width: 0.75rem;
+  margin-left: 0.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.3s cubic-bezier(0.2, 1.25, 0.35, 1);
+}
+
+.button[aria-expanded='true'] .button__chevron {
+  rotate: 180deg;
+}
+
+/* Slöjan: resten av sidan blir lite suddig och nedtonad medan menyn är öppen. */
+.contact__veil {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--background) 28%, transparent);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s 0.25s;
+}
+
+.contact__veil[data-open='true'] {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s;
+}
+
+.contact__menu {
+  bottom: calc(100% + 0.7rem);
+  left: 0;
+  width: 18rem;
+  max-width: calc(100vw - 2.5rem);
+  transform-origin: bottom left;
+}

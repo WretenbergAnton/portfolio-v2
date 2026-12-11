@@ -1,0 +1,135 @@
+/*
+ * Utfällbara menyer: utseendemenyn i headern och mejlmenyn. Menyn finns alltid i sidan och visas
+ * med data-open, så att den kan tona både in och ut.
+ */
+
+.menu {
+  /* Menyns yta: sidans botten med lite vitt i. */
+  --menu-surface: color-mix(in srgb, var(--background), #fff var(--lift));
+
+  position: absolute;
+  z-index: 20;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 1.1rem;
+  /* Frostat glas: det som ligger bakom anas, suddigt. */
+  background: color-mix(in srgb, var(--menu-surface) 72%, transparent);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow:
+    0 1.75rem 3.5rem -1rem color-mix(in srgb, var(--shadow) 78%, transparent),
+    0 0.5rem 1.25rem -0.5rem color-mix(in srgb, var(--shadow) 55%, transparent);
+
+  /* Stängd: snabbt bort, och osynlig först när den har tonat ut. */
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 0.16s ease,
+    scale 0.16s ease,
+    visibility 0s 0.16s;
+}
+
+/* Öppen: växer fram ur knappen med en liten studs. */
+.menu[data-open='true'] {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.18s ease,
+    scale 0.42s cubic-bezier(0.2, 1.25, 0.35, 1),
+    visibility 0s;
+}
+
+/* Menyns innehåll kommer in ett i taget, i den ordning --i anger. */
+.menu__entry {
+  opacity: 0;
+  translate: 0 0.3rem;
+  transition:
+    opacity 0.12s ease,
+    translate 0.12s ease;
+}
+
+.menu[data-open='true'] .menu__entry {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.28s ease calc(var(--i) * 35ms + 50ms),
+    translate 0.42s cubic-bezier(0.2, 1.25, 0.35, 1) calc(var(--i) * 35ms + 50ms),
+    background-color 0.12s ease;
+}
+
+/* En liten rubrik överst i menyn. */
+.menu__title {
+  overflow: hidden;
+  padding: 0.7rem 1.15rem;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ett val i menyn: text till vänster och en ikon till höger, med en tunn linje mellan raderna. */
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1.15rem;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  /* Inga egna rundade hörn: menyn klipper raderna i sina hörn. */
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.0625rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu__item:hover,
+.menu__item:focus-visible {
+  outline: 0;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.menu__item:active {
+  background: color-mix(in srgb, var(--text) 15%, transparent);
+}
+
+/* Ett val som står för sig, under en bredare linje. */
+.menu__item--apart {
+  border-top: 0.4rem solid color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.menu__icon {
+  flex: none;
+  width: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu[data-open='true'] {
+    scale: 1;
+    transition:
+      opacity 0.16s ease,
+      visibility 0s;
+  }
+
+  .menu__entry,
+  .menu[data-open='true'] .menu__entry {
+    translate: 0 0;
+    transition: opacity 0.16s ease;
+  }
+}
