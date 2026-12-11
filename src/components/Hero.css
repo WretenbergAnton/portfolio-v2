@@ -1,0 +1,376 @@
+/*
+ * Sidans första vy: lite om Anton till vänster, telefonen till höger. När man scrollar stannar
+ * telefonen kvar i fönstret och zoomas in, tills dess skärm fyller hela vyn. Då är man inne i
+ * telefonen, och det som finns där tonar fram (Inside.css). Lägen och storlekar under
+ * inzoomningen räknas ut i scrollZoom.ts och kommer hit som CSS-variabler:
+ *
+ *   --zoom        hur långt inzoomningen har kommit, från 0 till 1
+ *   --inside      hur långt det som finns inne i telefonen har tonat fram, från 0 till 1
+ *   --sky-clip    skärmens form, som himlen klipps till
+ *   --zoomed-*    telefonens läge och bredd (används i Phone.css)
+ */
+
+.hero {
+  /*
+   * Så långt scrollar man genom inzoomningen och det som finns inne i telefonen. Det senare tar
+   * 316svh (se scrollZoom.ts); resten, här 140svh, är själva inzoomningen.
+   */
+  --zoom-distance: 456svh;
+
+  position: relative;
+  min-height: calc(100svh + var(--zoom-distance));
+}
+
+/* Texten och telefonen ligger i varsitt lager, med samma två spalter. */
+.hero__content,
+.hero__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  max-width: 84rem;
+  margin: 0 auto;
+  /* Överkanten lämnar plats åt headern som svävar ovanför. */
+  padding: 6rem clamp(1.25rem, 5vw, 4.5rem) clamp(2.5rem, 7vh, 4.5rem);
+}
+
+.hero__content {
+  min-height: 100svh;
+}
+
+/* Texten om Anton */
+
+.hero__about {
+  position: relative;
+  z-index: 1;
+  /* Texten tonar bort när inzoomningen har kommit en bit. */
+  opacity: clamp(0, calc(1 - (var(--zoom, 0) - 0.15) / 0.3), 1);
+  /* När mejlmenyn stängs ligger texten kvar överst tills slöjan bakom menyn har tonat bort. */
+  transition: z-index 0s 0.25s;
+}
+
+/* Helt borttonad ska texten inte heller gå att klicka på eller tabba till. */
+.hero[data-zoomed] .hero__about {
+  visibility: hidden;
+}
+
+/* Medan mejlmenyn är öppen ligger texten över headern, så att slöjan bakom menyn täcker hela sidan. */
+.hero__about:has(.contact__veil[data-open='true']) {
+  z-index: 15;
+  transition-delay: 0s;
+}
+
+.eyebrow {
+  margin-bottom: 1.1rem;
+  color: var(--accent-text);
+  font-size: clamp(1rem, 0.92rem + 0.3vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/*
+ * Rubriken är tre rader i de flesta fönster. Den krymper också i låga fönster, så att hela första
+ * vyn ryms, och raderna bryts så att de blir ungefär lika långa.
+ */
+h1 {
+  font-size: clamp(2.5rem, min(1.35rem + 4.5vw, 7svh), 5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Underrubriken, nedtonad som i Apples rubriker, med Toli framhävt. */
+.subhead {
+  margin-top: 0.9rem;
+  color: var(--text-faint);
+  font-size: clamp(1.5rem, 1.05rem + 1.7vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.subhead__toli {
+  background: linear-gradient(100deg, var(--accent), var(--accent-deep));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  max-width: 33rem;
+  margin-top: 1.75rem;
+  color: var(--text-soft);
+  font-size: clamp(1.05rem, 0.94rem + 0.45vw, 1.3rem);
+  line-height: 1.45;
+  letter-spacing: 0.004em;
+}
+
+.actions {
+  /* Över resten av texten, så att mejlmenyn och slöjan bakom den hamnar ovanpå. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 2rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--background);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.15s ease;
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--text) 92%, var(--background));
+}
+
+.button:active {
+  scale: 0.97;
+}
+
+.actions__note {
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+/* Fakta om Toli, under en egen rubrik så att det syns vad de handlar om. */
+.facts {
+  max-width: 34rem;
+  margin-top: 2.75rem;
+}
+
+.facts__title {
+  margin-bottom: 0.8rem;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.facts__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: 1rem 2.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.facts dt {
+  margin-bottom: 0.25rem;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+
+.facts dd {
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Sträckan som telefonen följer med i fönstret: hela första vyn och scrollsträckan efter den. */
+.hero__view {
+  position: absolute;
+  inset: 0;
+}
+
+/* Det som sitter fast i fönstret under inzoomningen: himlen, och ovanpå den telefonen. */
+.hero__pin {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: clip;
+  height: 100svh;
+}
+
+.hero__frame {
+  height: 100%;
+}
+
+/*
+ * Himlen: det som syns på telefonens skärm, stjärnorna och jordgloben. Lagret är lika stort som
+ * fönstret och klipps till skärmens form, så att globen är lika skarp hela vägen in. Stjärnorna
+ * syns innan kartan har laddats, och bakom den ritade globen (--space står i index.css).
+ */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: var(--sky-clip, inset(50%));
+  background: var(--space);
+}
+
+/* Telefonen, ljuset bakom den och bildtexten under */
+
+.stage {
+  /* Telefonen får aldrig bli högre än att den och bildtexten ryms i fönstret under headern. */
+  --phone-width: min(clamp(15rem, 23vw, 19.5rem), calc((100svh - 14.5rem) * 9 / 19.5));
+
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  align-items: center;
+  justify-self: center;
+  gap: 1.4rem;
+}
+
+/* Platsen där telefonen står i viloläget. Telefonen själv växer ut ur den under inzoomningen. */
+.stage__slot {
+  position: relative;
+  width: var(--phone-width);
+  aspect-ratio: 9 / 19.5;
+}
+
+/* Ett sken i lägets färger bakom telefonen. Det ligger under himlen och tonar bort under inzoomningen. */
+.stage__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: calc(var(--phone-width) * 2.7);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent-deep) 38%, transparent),
+    color-mix(in srgb, var(--accent) 14%, transparent) 55%,
+    transparent
+  );
+  opacity: clamp(0, calc(1 - var(--zoom, 0) / 0.35), 1);
+  translate: -50% -50%;
+}
+
+/* Bildtexten: vad telefonen visar, och sträckan som ritas på globen just nu. */
+.stage__caption {
+  display: flex;
+  gap: 0.55rem;
+  color: var(--text-soft);
+  font-size: 0.92rem;
+  white-space: nowrap;
+  opacity: clamp(0, calc(1 - var(--zoom, 0) / 0.12), 1);
+}
+
+.stage__caption strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Smala fönster: texten först, och under den telefonen, som zoomas in när den har nått fönstrets mitt. */
+
+@media (max-width: 56rem) {
+  .hero {
+    --zoom-distance: 436svh;
+
+    min-height: 0;
+  }
+
+  .hero__content,
+  .hero__frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__content {
+    min-height: 0;
+    padding-top: 7rem;
+    padding-bottom: 1rem;
+  }
+
+  .hero__view {
+    position: relative;
+    inset: auto;
+    height: calc(100svh + var(--zoom-distance));
+  }
+
+  .hero__frame {
+    padding-block: 2rem;
+  }
+
+  .stage {
+    --phone-width: min(clamp(13rem, 58vw, 17rem), calc((100svh - 9rem) * 9 / 19.5));
+
+    grid-column: 1;
+  }
+
+  .facts__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Utan rörelse: ingen inzoomning. När man har scrollat en bit tonar vyn i stället över till det
+ * som finns inne i telefonen, och tillbaka när man scrollar upp (data-swapping, från scrollZoom.ts).
+ */
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    --zoom-distance: 376svh;
+  }
+
+  .hero__pin {
+    transition: opacity 0.2s ease;
+  }
+
+  .hero__about {
+    transition:
+      opacity 0.2s ease,
+      z-index 0s 0.25s;
+  }
+
+  .hero[data-swapping] :is(.hero__pin, .hero__about) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__about > *,
+  .hero__pin {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .hero__about > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+
+  .hero__about > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+
+  .hero__about > :nth-child(4) {
+    animation-delay: 0.18s;
+  }
+
+  .hero__about > :nth-child(5) {
+    animation-delay: 0.24s;
+  }
+
+  .hero__about > :nth-child(6) {
+    animation-delay: 0.3s;
+  }
+
+  .journey-leg {
+    animation: rise 0.5s ease backwards;
+  }
+
+  .hero__pin {
+    animation-delay: 0.1s;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}

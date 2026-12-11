@@ -1,0 +1,4 @@
+/* Klipper det som sticker ut utanför fönstrets kanter, så att sidan inte går att scrolla i sidled. */
+.shell {
+  overflow: clip;
+}
