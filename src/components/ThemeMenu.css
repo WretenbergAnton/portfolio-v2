@@ -1,0 +1,117 @@
+/* Utseendeknappen i headern: en prick i det valda lägets färger. */
+
+.theme__button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.2rem -0.55rem -0.2rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.theme__dot,
+.swatch__planet {
+  display: block;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+}
+
+.theme__dot {
+  width: 1.15rem;
+  height: 1.15rem;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
+  transition: scale 0.25s cubic-bezier(0.2, 1.25, 0.35, 1);
+}
+
+.theme__button:hover .theme__dot,
+.theme__button[aria-expanded='true'] .theme__dot {
+  scale: 1.15;
+}
+
+/*
+ * Menyn fälls ut mitt under headern. Ytan är ogenomskinlig: headern är själv frostat glas, och
+ * glas inuti glas kan inte sudda det som ligger bakom.
+ */
+.theme__menu {
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  background: var(--menu-surface);
+  translate: -50% 0;
+  transform-origin: top center;
+}
+
+/*
+ * Ett ljusläge att välja: en liten bild av läget, med sidans botten som himmel och accentfärgerna
+ * som en planet, och namnet under. Ramen runt det valda läget har sidans textfärg och ligger
+ * därför utanför bilden, som har sitt eget läges färger.
+ */
+
+.swatch {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.swatch__frame {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 0.85rem;
+  transition: border-color 0.2s ease;
+}
+
+.swatch:has(input:checked) .swatch__frame {
+  border-color: var(--text);
+}
+
+.swatch:has(input:focus-visible) .swatch__frame {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.swatch__preview {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 2.6rem;
+  border-radius: 0.55rem;
+  background: var(--background);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent);
+  transition: scale 0.25s cubic-bezier(0.2, 1.25, 0.35, 1);
+}
+
+.swatch:hover .swatch__preview {
+  scale: 1.05;
+}
+
+.swatch__planet {
+  width: 1.15rem;
+  height: 1.15rem;
+  box-shadow: 0 0 0.7rem color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+.swatch__name {
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  transition: color 0.2s ease;
+}
+
+.swatch:has(input:checked) .swatch__name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch:hover .swatch__preview,
+  .theme__button:hover .theme__dot,
+  .theme__button[aria-expanded='true'] .theme__dot {
+    scale: 1;
+  }
+}
