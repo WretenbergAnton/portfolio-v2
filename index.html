@@ -4,8 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Anton Wretenbergs portfolio." />
+    <meta name="description" content="Anton Wretenberg designar och bygger appar och hemsidor. Det här är hans portfolio." />
     <title>Anton Wretenberg — Portfolio</title>
+    <script>
+      // Färgtemat från förra besöket sätts före första bilden, så att sidan inte blinkar till i fel färg.
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme) document.documentElement.dataset.theme = theme
+      } catch {
+        // Lagringen är avstängd. Sidan visas då i standardtemat.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

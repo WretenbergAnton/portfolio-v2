@@ -1,25 +1,219 @@
-:root {
-  --bg: #fafaf8;
-  --surface: #ffffff;
-  --text: #16171a;
-  --muted: #5f636b;
-  --line: #e3e2dd;
-  --accent: #2f5bea;
+/*
+ * Sidans färger hör till ljusläget, som besökaren väljer i headern och som sätts som data-theme
+ * på <html> (se theme.ts). Det finns två ljusa lägen och två mörka, i Apples anda: lugn botten,
+ * text i nästan svart eller nästan vitt, och grå toner för det som är mindre viktigt.
+ */
 
-  color-scheme: light dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+/* Registrerade som färger, så att de kan tona mjukt från ett läge till nästa. */
+@property --background {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #161617;
 }
 
-@media (prefers-color-scheme: dark) {
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1e1e20;
+}
+
+@property --text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f5f5f7;
+}
+
+@property --text-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a1a1a6;
+}
+
+@property --text-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #86868b;
+}
+
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6cc8eb;
+}
+
+@property --accent-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6cc8eb;
+}
+
+@property --accent-deep {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #3b86f6;
+}
+
+@property --shadow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(0 0 0 / 0.9);
+}
+
+:root {
+  --hairline: color-mix(in srgb, var(--text) 12%, transparent);
+
+  /*
+   * Rundningen på arket med det jag kan, som skjuter in så här långt över första vyns nederkant
+   * (Skills.css). Kartan där håller sin logga och källhänvisning ovanför det (Globe.css).
+   */
+  --sheet-radius: clamp(1.5rem, 3vw, 2.25rem);
+
+  /*
+   * Rymden: stjärnor mot Mapbox mörkblå rymd. Den syns på telefonens skärm i första vyn, bakom
+   * jordgloben (Hero.css), och i sidfoten (Footer.css). Mörk i alla ljuslägen.
+   */
+  --space:
+    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.55) 0 0.6px, transparent 1.3px) 0 0 / 190px 190px,
+    radial-gradient(circle at 70% 62%, rgb(255 255 255 / 0.4) 0 0.6px, transparent 1.3px) 0 0 / 190px 190px,
+    radial-gradient(circle at 35% 80%, rgb(255 255 255 / 0.5) 0 0.5px, transparent 1.1px) 0 0 / 260px 260px,
+    radial-gradient(circle at 85% 25%, rgb(255 255 255 / 0.35) 0 0.5px, transparent 1.1px) 0 0 / 260px 260px,
+    radial-gradient(circle at 55% 40%, rgb(255 255 255 / 0.45) 0 0.6px, transparent 1.3px) 0 0 / 330px 330px,
+    radial-gradient(circle at 15% 60%, rgb(255 255 255 / 0.3) 0 0.5px, transparent 1.1px) 0 0 / 330px 330px,
+    #04162a;
+
+  /* Apples eget typsnitt där det finns, annars Inter som ligger nära det. */
+  --font: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
+  font-family: var(--font);
+  line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/*
+ * Ljuslägen. Varje läge har sidans färger och jordglobens:
+ *
+ *   --surface      ytor som ligger på sidan, som rutorna i rutnätet med det jag kan
+ *   --accent-text  accentfärgen när den är färg på liten text. I de ljusa lägena är den mörkare
+ *                  än --accent, så att kontrasten mot sidans botten och ytor är minst 4,5:1 (WCAG AA)
+ *   --lift         hur mycket vitt som blandas i ytor som ligger ovanpå sidan, som menyerna
+ *   --shadow       skuggan under telefonen och menyerna
+ *   --globe-light  ljuset på Mapbox-globen: dawn, day, dusk eller night
+ *   --globe-route  resans linje, och --globe-stop fyllningen i resmålens ringar
+ *   --globe-label  ortnamnen på globen, som har --globe-stop som kant
+ *   --globe-land   land, --globe-water hav och --globe-air den ljusa kanten på den ritade
+ *                  globen, valda så att den liknar Mapbox-globen i samma ljus
+ *
+ *   --sky-accent   lägets färg på text som står mot rymden inne i telefonen, som alltid är mörk
+ *
+ * Globens färger läses in till kod av globePalette.ts och ska vara helt täckande.
+ */
+
+/* Natt: Toli-appens ljusblå och blå mot mörkgrått. Gäller också när inget läge är valt. */
+:root,
+[data-theme='natt'] {
+  color-scheme: dark;
+  --background: #161617;
+  --surface: #1e1e20;
+  --text: #f5f5f7;
+  --text-soft: #a1a1a6;
+  --text-faint: #86868b;
+  --accent: #6cc8eb;
+  --accent-text: #6cc8eb;
+  --accent-deep: #3b86f6;
+  --lift: 10%;
+  --shadow: rgb(0 0 0 / 0.9);
+  --globe-light: night;
+  --globe-air: #8a8a97;
+  --globe-route: #8bdcfb;
+  --globe-stop: #06101f;
+  --globe-label: #f5f5f7;
+  --globe-land: #384344;
+  --globe-water: #031127;
+  --sky-accent: #6cc8eb;
+}
+
+/* Skymning: mörkt med en ton av violett. */
+[data-theme='skymning'] {
+  color-scheme: dark;
+  --background: #17121f;
+  --surface: #201a2a;
+  --text: #f6f3fa;
+  --text-soft: #aaa2b6;
+  --text-faint: #8c8499;
+  --accent: #d6a6ff;
+  --accent-text: #d6a6ff;
+  --accent-deep: #8f6ff7;
+  --lift: 10%;
+  --shadow: rgb(0 0 0 / 0.9);
+  --globe-light: dusk;
+  --globe-air: #9a98a8;
+  --globe-route: #ecd6ff;
+  --globe-stop: #150f24;
+  --globe-label: #f6f3fa;
+  --globe-land: #5a605c;
+  --globe-water: #1b304d;
+  --sky-accent: #d6a6ff;
+}
+
+/* Dag: ljust och neutralt, med Toli-appens blå. */
+[data-theme='dag'] {
+  color-scheme: light;
+  --background: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  --text-soft: #515154;
+  --text-faint: #6e6e73;
+  --accent: #0f7ae5;
+  --accent-text: #0066cc;
+  --accent-deep: #2a4fd6;
+  --lift: 75%;
+  --shadow: rgb(40 45 80 / 0.32);
+  --globe-light: day;
+  --globe-air: #ffffff;
+  --globe-route: #1746b8;
+  --globe-stop: #ffffff;
+  --globe-label: #1b2a4a;
+  --globe-land: #fefccf;
+  --globe-water: #81cbde;
+  --sky-accent: #8ec5ff;
+}
+
+/* Gryning: ljust och varmt, som den första solen. */
+[data-theme='gryning'] {
+  color-scheme: light;
+  --background: #faf2e8;
+  --surface: #fffaf4;
+  --text: #2a1f1a;
+  --text-soft: #5e5048;
+  --text-faint: #7d6c62;
+  --accent: #dd5226;
+  --accent-text: #bd4318;
+  --accent-deep: #c92a6b;
+  --lift: 75%;
+  --shadow: rgb(90 50 30 / 0.3);
+  --globe-light: dawn;
+  --globe-air: #ffffff;
+  --globe-route: #c43a1a;
+  --globe-stop: #ffffff;
+  --globe-label: #46251a;
+  --globe-land: #ffefb8;
+  --globe-water: #86bbb5;
+  --sky-accent: #ffb596;
+}
+
+@media (prefers-reduced-motion: no-preference) {
   :root {
-    --bg: #0e0f12;
-    --surface: #16181d;
-    --text: #f1f0ec;
-    --muted: #a1a5ae;
-    --line: #262930;
-    --accent: #8aa4ff;
+    transition:
+      --background 0.5s ease,
+      --surface 0.5s ease,
+      --text 0.5s ease,
+      --text-soft 0.5s ease,
+      --text-faint 0.5s ease,
+      --accent 0.5s ease,
+      --accent-text 0.5s ease,
+      --accent-deep 0.5s ease,
+      --shadow 0.5s ease;
   }
 }
 
@@ -29,144 +223,38 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--background);
   color: var(--text);
-}
-
-#root {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-a {
-  color: var(--accent);
-  text-underline-offset: 0.2em;
 }
 
 h1,
 h2,
-h3 {
-  line-height: 1.15;
+h3,
+p,
+dl,
+dd,
+figure {
   margin: 0;
 }
 
-p {
-  margin: 0;
-}
-
-/* Sidhuvud */
-
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: 1.5rem 0;
-}
-
-.brand {
-  color: var(--text);
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.site-header nav {
-  display: flex;
-  gap: 1.25rem;
-}
-
-.site-header nav a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.site-header nav a:hover {
-  color: var(--text);
-}
-
-/* Sektioner */
-
-section {
-  padding: 3rem 0;
-  scroll-margin-top: 1rem;
-}
-
-section + section {
-  border-top: 1px solid var(--line);
-}
-
-section > h2 {
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 1.25rem;
-}
-
-.hero {
-  padding: 5rem 0 4rem;
-}
-
-.hero h1 {
-  font-size: clamp(2.25rem, 7vw, 3.5rem);
-  letter-spacing: -0.02em;
-  margin-bottom: 1rem;
-}
-
-.hero p {
-  font-size: 1.2rem;
-  color: var(--muted);
-  max-width: 34rem;
-}
-
-/* Projekt */
-
-.projects {
-  display: grid;
-  gap: 0.75rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.projects a {
-  display: block;
-  padding: 1.1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+a {
   color: inherit;
-  text-decoration: none;
-  transition: border-color 0.15s ease;
 }
 
-.projects a:hover {
-  border-color: var(--accent);
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-.projects h3 {
-  font-size: 1.05rem;
-  margin-bottom: 0.25rem;
-}
-
-.projects p {
-  color: var(--muted);
-}
-
-/* Sidfot */
-
-.site-footer {
-  padding: 2rem 0 3rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.9rem;
+/* Text som bara ska läsas upp av skärmläsare. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
