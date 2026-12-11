@@ -14,7 +14,7 @@
   /* Kanten på det som ligger i en ruta, och rutans egen kant. */
   --card-line: color-mix(in srgb, var(--text) 14%, transparent);
   --card-edge: color-mix(in srgb, var(--text) 7%, transparent);
-  /* Det som ligger ovanpå en ruta: lite ljusare än rutan i mörka lägen, vitt i ljusa. Och dess skugga. */
+  /* Det som ligger ovanpå en ruta: lite ljusare än rutan i mörkt läge, vitt i ljust. Och dess skugga. */
   --card-raised: light-dark(#fff, color-mix(in srgb, var(--surface) 86%, #fff));
   --card-drop: 0 1.5rem 2rem -1.3rem color-mix(in srgb, var(--shadow) 62%, transparent);
   /* Grönt för det som är godkänt, mörkare på ljus botten så att det går att läsa som liten text. */

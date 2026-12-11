@@ -8,7 +8,7 @@
  *              mellan två steg
  *   --at       steget som en text eller en vy hör till (sätts i Inside.tsx och AppScreens.tsx)
  *
- * Rymden bakom är mörk i alla ljuslägen, så texten är alltid ljus.
+ * Rymden bakom är mörk i båda lägena, så texten är alltid ljus.
  */
 
 .inside {

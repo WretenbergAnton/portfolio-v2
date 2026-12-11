@@ -14,7 +14,7 @@ const colors = [
 /** Ytan som texten i rutan står på, och som färgerna mäts mot. */
 const SURFACE = '--surface'
 
-/** Sidans färger tonar över till ett nytt ljusläge under en halv sekund (index.css). Så här länge mäts de om. */
+/** Sidans färger tonar över under en halv sekund när läget byts (index.css). Så här länge mäts de om. */
 const FADE_MILLISECONDS = 650
 
 /** Kontrasten för var och en av färgerna, så som de ser ut på elementet just nu. */
@@ -32,7 +32,7 @@ const level = (ratio: number) => (ratio >= AAA ? 'AAA' : ratio >= AA ? 'AA' : 'U
 
 /**
  * Kontrasten mellan sidans textfärger och rutans yta, uträknad i webbläsaren enligt WCAG 2.
- * Siffrorna räknas om när ljusläget byts, och följer med medan färgerna tonar över.
+ * Siffrorna räknas om när sidan byter mellan ljust och mörkt, och följer med medan färgerna tonar över.
  */
 export function ContrastDemo() {
   const tableRef = useRef<HTMLTableElement>(null)

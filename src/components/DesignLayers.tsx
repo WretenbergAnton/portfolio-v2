@@ -11,7 +11,7 @@ const layers = [
 
 /**
  * Ett litet gränssnitt isärdraget i sina lager, sett snett uppifrån: botten, ytorna, texten och
- * accentfärgen överst. Lagren har sidans egna färger, så de byts med ljusläget. De glider isär när
+ * accentfärgen överst. Lagren har sidans egna färger, så de byts när sidan byter mellan ljust och mörkt. De glider isär när
  * rutan kommer in i fönstret och vrider sig efter pekaren (Skills.css).
  */
 export function DesignLayers() {

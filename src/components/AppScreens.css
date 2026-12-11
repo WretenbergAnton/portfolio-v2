@@ -2,7 +2,7 @@
  * En telefon med Toli-appens vyer som sidor på skärmen, återskapade efter appens design
  * (AppScreens.tsx). Alla mått i vyerna är i appens punkter: --pt är en punkt på en skärm som är
  * 390 punkter bred, så att en vy skalar med sin bredd. Färgerna är appens egna, i dess mörka och
- * ljusa läge, som följer sidans ljusläge.
+ * ljusa läge, som följer sidans läge.
  */
 
 /*
@@ -52,7 +52,7 @@
 }
 
 .app {
-  /* Appens mörka läge. Gäller i sidans mörka lägen, och när inget läge är valt. */
+  /* Appens mörka läge. Gäller i sidans mörka läge, och innan något läge är satt. */
   --app-background: #1c1c1e;
   --app-page: #1c1c1e;
   --app-card: #2c2c2e;
@@ -84,7 +84,7 @@
 }
 
 /* Appens ljusa läge. */
-:is([data-theme='dag'], [data-theme='gryning']) .app {
+[data-theme='light'] .app {
   --app-background: #fff;
   --app-page: #f2f2f7;
   --app-card: #fff;

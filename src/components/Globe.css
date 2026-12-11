@@ -29,7 +29,7 @@
   height: 100%;
 }
 
-/* Pricken som reser längs rutten: vit med en ring i resans färg, så att den syns i alla ljuslägen. */
+/* Pricken som reser längs rutten: vit med en ring i resans färg, så att den syns i båda lägena. */
 .globe__dot {
   width: var(--dot-size, 8px);
   height: var(--dot-size, 8px);

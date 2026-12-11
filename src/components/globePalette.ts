@@ -1,14 +1,14 @@
 import { subscribeTheme } from '../theme'
 
 /**
- * Jordglobens utseende. Det hör till sidans ljusläge och står i index.css som variablerna
+ * Jordglobens utseende. Det hör till sidans läge, ljust eller mörkt, och står i index.css som variablerna
  * --globe-*. Här läses det in till kod, och när läget byts tonas färgerna mjukt över till de nya.
  */
 
 export type Rgb = [red: number, green: number, blue: number]
 
-/** Ljuset på Mapbox-globen, ett av de fyra som Mapbox Standard har. */
-export type GlobeLight = 'dawn' | 'day' | 'dusk' | 'night'
+/** Ljuset på Mapbox-globen: dag i sidans ljusa läge och natt i det mörka. */
+export type GlobeLight = 'day' | 'night'
 
 type GlobeColors = {
   /** Linjen som ritas längs resan. */
@@ -73,7 +73,7 @@ export const color = ([red, green, blue]: Rgb, alpha = 1) => `rgba(${red}, ${gre
 const easeInOut = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
 
 /**
- * Anropar onChange med varje steg av övertoningen när ljusläget byts. Färgerna tonas; ljuset går
+ * Anropar onChange med varje steg av övertoningen när sidans läge byts. Färgerna tonas; ljuset går
  * inte att blanda och byts direkt, och Mapbox tonar själv mellan sina ljus. Det som gäller från
  * början ger readGlobePalette. Returnerar en funktion som slutar bevaka.
  */

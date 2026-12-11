@@ -7,12 +7,19 @@
     <meta name="description" content="Anton Wretenberg designar och bygger appar och hemsidor. Det här är hans portfolio." />
     <title>Anton Wretenberg — Portfolio</title>
     <script>
-      // Färgtemat från förra besöket sätts före första bilden, så att sidan inte blinkar till i fel färg.
-      try {
-        const theme = localStorage.getItem('theme')
-        if (theme) document.documentElement.dataset.theme = theme
-      } catch {
-        // Lagringen är avstängd. Sidan visas då i standardtemat.
+      // Ljust eller mörkt sätts före första bilden, så att sidan inte blinkar till i fel färger:
+      // det som valdes vid förra besöket, annars enhetens inställning (se src/theme.ts).
+      {
+        let theme = null
+        try {
+          theme = localStorage.getItem('theme')
+        } catch {
+          // Lagringen är avstängd. Då gäller enhetens inställning.
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        }
+        document.documentElement.dataset.theme = theme
       }
     </script>
   </head>

@@ -52,7 +52,7 @@ function draw(
 
 /**
  * Jordens horisont, sedd från rymden: överkanten av ett stort jordklot som sakta snurrar, i
- * ljuslägets färger. Ritas på en canvas med samma kod som den ritade globen (earth.ts). Klotet
+ * lägets färger. Ritas på en canvas med samma kod som den ritade globen (earth.ts). Klotet
  * snurrar bara medan det syns, och står still för den som har bett om mindre rörelse.
  */
 export default function Horizon() {

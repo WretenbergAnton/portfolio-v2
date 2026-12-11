@@ -1,7 +1,7 @@
 /*
- * Sidans färger hör till ljusläget, som besökaren väljer i headern och som sätts som data-theme
- * på <html> (se theme.ts). Det finns två ljusa lägen och två mörka, i Apples anda: lugn botten,
- * text i nästan svart eller nästan vitt, och grå toner för det som är mindre viktigt.
+ * Sidan finns i ljust och i mörkt. Läget sätts som data-theme på <html> (se theme.ts): enhetens
+ * inställning gäller tills besökaren byter med knappen i headern. Färgerna är i Apples anda: lugn
+ * botten, text i nästan svart eller nästan vitt, och grå toner för det som är mindre viktigt.
  */
 
 /* Registrerade som färger, så att de kan tona mjukt från ett läge till nästa. */
@@ -70,7 +70,7 @@
 
   /*
    * Rymden: stjärnor mot Mapbox mörkblå rymd. Den syns på telefonens skärm i första vyn, bakom
-   * jordgloben (Hero.css), och i sidfoten (Footer.css). Mörk i alla ljuslägen.
+   * jordgloben (Hero.css), och i sidfoten (Footer.css). Mörk i båda lägena.
    */
   --space:
     radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.55) 0 0.6px, transparent 1.3px) 0 0 / 190px 190px,
@@ -91,14 +91,14 @@
 }
 
 /*
- * Ljuslägen. Varje läge har sidans färger och jordglobens:
+ * Lägena. Varje läge har sidans färger och jordglobens:
  *
  *   --surface      ytor som ligger på sidan, som rutorna i rutnätet med det jag kan
- *   --accent-text  accentfärgen när den är färg på liten text. I de ljusa lägena är den mörkare
- *                  än --accent, så att kontrasten mot sidans botten och ytor är minst 4,5:1 (WCAG AA)
+ *   --accent-text  accentfärgen när den är färg på liten text. I ljust läge är den mörkare än
+ *                  --accent, så att kontrasten mot sidans botten och ytor är minst 4,5:1 (WCAG AA)
  *   --lift         hur mycket vitt som blandas i ytor som ligger ovanpå sidan, som menyerna
  *   --shadow       skuggan under telefonen och menyerna
- *   --globe-light  ljuset på Mapbox-globen: dawn, day, dusk eller night
+ *   --globe-light  ljuset på Mapbox-globen: day eller night
  *   --globe-route  resans linje, och --globe-stop fyllningen i resmålens ringar
  *   --globe-label  ortnamnen på globen, som har --globe-stop som kant
  *   --globe-land   land, --globe-water hav och --globe-air den ljusa kanten på den ritade
@@ -109,9 +109,9 @@
  * Globens färger läses in till kod av globePalette.ts och ska vara helt täckande.
  */
 
-/* Natt: Toli-appens ljusblå och blå mot mörkgrått. Gäller också när inget läge är valt. */
+/* Mörkt: ljusblått och blått mot mörkgrått. Gäller också innan något läge är satt. */
 :root,
-[data-theme='natt'] {
+[data-theme='dark'] {
   color-scheme: dark;
   --background: #161617;
   --surface: #1e1e20;
@@ -133,31 +133,8 @@
   --sky-accent: #6cc8eb;
 }
 
-/* Skymning: mörkt med en ton av violett. */
-[data-theme='skymning'] {
-  color-scheme: dark;
-  --background: #17121f;
-  --surface: #201a2a;
-  --text: #f6f3fa;
-  --text-soft: #aaa2b6;
-  --text-faint: #8c8499;
-  --accent: #d6a6ff;
-  --accent-text: #d6a6ff;
-  --accent-deep: #8f6ff7;
-  --lift: 10%;
-  --shadow: rgb(0 0 0 / 0.9);
-  --globe-light: dusk;
-  --globe-air: #9a98a8;
-  --globe-route: #ecd6ff;
-  --globe-stop: #150f24;
-  --globe-label: #f6f3fa;
-  --globe-land: #5a605c;
-  --globe-water: #1b304d;
-  --sky-accent: #d6a6ff;
-}
-
-/* Dag: ljust och neutralt, med Toli-appens blå. */
-[data-theme='dag'] {
+/* Ljust: neutralt, med samma blå. */
+[data-theme='light'] {
   color-scheme: light;
   --background: #f5f5f7;
   --surface: #ffffff;
@@ -177,29 +154,6 @@
   --globe-land: #fefccf;
   --globe-water: #81cbde;
   --sky-accent: #8ec5ff;
-}
-
-/* Gryning: ljust och varmt, som den första solen. */
-[data-theme='gryning'] {
-  color-scheme: light;
-  --background: #faf2e8;
-  --surface: #fffaf4;
-  --text: #2a1f1a;
-  --text-soft: #5e5048;
-  --text-faint: #7d6c62;
-  --accent: #dd5226;
-  --accent-text: #bd4318;
-  --accent-deep: #c92a6b;
-  --lift: 75%;
-  --shadow: rgb(90 50 30 / 0.3);
-  --globe-light: dawn;
-  --globe-air: #ffffff;
-  --globe-route: #c43a1a;
-  --globe-stop: #ffffff;
-  --globe-label: #46251a;
-  --globe-land: #ffefb8;
-  --globe-water: #86bbb5;
-  --sky-accent: #ffb596;
 }
 
 @media (prefers-reduced-motion: no-preference) {

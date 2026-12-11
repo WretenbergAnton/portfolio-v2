@@ -1,7 +1,7 @@
 /*
  * Sidfoten: sidan slutar där den började, i rymden. Arket med sidans delar slutar med rundade
  * hörn (Closing.css), och bakom det ligger samma stjärnhimmel som i telefonen i första vyn, med
- * jorden vid horisonten. Himlen är mörk i alla ljuslägen, så texten här har egna ljusa färger.
+ * jorden vid horisonten. Himlen är mörk i båda lägena, så texten här har egna ljusa färger.
  */
 
 .footer {

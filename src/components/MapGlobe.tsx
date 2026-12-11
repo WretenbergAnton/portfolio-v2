@@ -198,7 +198,7 @@ export function MapGlobe({ token, stage, onUnavailable }: Props) {
       })
       const stopFollowingZoom = stage.onMove(place)
 
-      // Ger kartan ljuslägets utseende: när den har laddats, och sedan för varje steg när ett läge
+      // Ger kartan lägets utseende: när den har laddats, och sedan för varje steg när ett läge
       // tonar över i nästa. Ljuset byts en gång, och Mapbox tonar själv från det gamla till det nya.
       const paint = (next: GlobePalette) => {
         palette = next
@@ -216,7 +216,7 @@ export function MapGlobe({ token, stage, onUnavailable }: Props) {
         map.setPaintProperty('route-names', 'text-halo-color', color(palette.stop, 0.85))
       }
 
-      // Lagren skapas utan färger. Dem sätter paint, så att ljuslägets färger finns på ett ställe.
+      // Lagren skapas utan färger. Dem sätter paint, så att lägets färger finns på ett ställe.
       map.on('style.load', () => {
         map.addSource('route', {
           type: 'geojson',

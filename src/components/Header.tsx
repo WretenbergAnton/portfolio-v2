@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { GITHUB, NAME, ROLE_SHORT } from '../contact'
-import { ThemeMenu } from './ThemeMenu'
+import { ThemeSwitch } from './ThemeSwitch'
 import './Header.css'
 
 /** Så här långt måste man scrolla åt ett håll innan headern reagerar, så att den inte fladdrar. */
@@ -75,7 +75,8 @@ function useCurrentSection() {
 
 /**
  * Headern: en avlång platta som svävar mitt i överkanten, med namnet och vad jag gör, länkar till
- * sidans delar, länk till GitHub och utseendemenyn. Länken till den del man är i är markerad.
+ * sidans delar, länk till GitHub och knappen som byter mellan ljust och mörkt. Länken till den del
+ * man är i är markerad.
  * Headern glider upp ur bild när man scrollar nedåt och ner igen när man scrollar uppåt.
  */
 export function Header() {
@@ -102,7 +103,7 @@ export function Header() {
         <span className="visually-hidden"> (öppnas i en ny flik)</span>
       </a>
       <span className="header__divider" aria-hidden="true" />
-      <ThemeMenu headerHidden={hidden} />
+      <ThemeSwitch />
     </header>
   )
 }

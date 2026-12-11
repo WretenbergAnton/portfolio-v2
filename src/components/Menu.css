@@ -1,6 +1,6 @@
 /*
- * Utfällbara menyer: utseendemenyn i headern och mejlmenyn. Menyn finns alltid i sidan och visas
- * med data-open, så att den kan tona både in och ut.
+ * Utfällbara menyer, som mejlmenyn. Menyn finns alltid i sidan och visas med data-open, så att den
+ * kan tona både in och ut.
  */
 
 .menu {

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import { getTheme, subscribeTheme, THEMES } from '../theme'
+import { getTheme, subscribeTheme, THEME_NAMES } from '../theme'
 import { level, order, tilt, useReveal } from './cardMotion'
 import { CardFlow } from './CardFlow'
 import { CodeSample } from './CodeSample'
@@ -64,8 +64,7 @@ function SkillCard({ card, size, place, note, children }: SkillCardProps) {
  */
 export function Skills() {
   const gridRef = useReveal()
-  const theme = useSyncExternalStore(subscribeTheme, getTheme)
-  const themeName = THEMES.find((entry) => entry.id === theme)?.name
+  const themeName = THEME_NAMES[useSyncExternalStore(subscribeTheme, getTheme)]
 
   return (
     <section id="kompetens" className="section skills" aria-labelledby="skills-title">
@@ -87,7 +86,7 @@ export function Skills() {
             place={0}
             note={
               <>
-                Lagren har sidans egna färger i läget {themeName}. Byt ljusläge i menyn högst upp, så byts de.
+                Lagren har sidans egna färger, just nu i {themeName} läge. Byt med knappen högst upp, så byts de.
               </>
             }
           >
@@ -99,7 +98,7 @@ export function Skills() {
             place={1}
             note={
               <>
-                Uträknat i din webbläsare, mot rutans yta i läget {themeName}. WCAG kräver minst 4,5:1 för nivå AA.
+                Uträknat i din webbläsare, mot rutans yta i {themeName} läge. WCAG kräver minst 4,5:1 för nivå AA.
               </>
             }
           >
@@ -109,7 +108,7 @@ export function Skills() {
           <SkillCard
             card={cards.maps}
             place={0}
-            note="Ritad i koden, i sidans egna färger, så den byter utseende med ljusläget. Jordgloben högst upp är byggd i Mapbox, med resan som egna lager."
+            note="Ritad i koden, i sidans egna färger, så den följer med när sidan byter mellan ljust och mörkt. Jordgloben högst upp är byggd i Mapbox, med resan som egna lager."
           >
             <Suspense fallback={<div className="minimap" />}>
               <MiniMap />

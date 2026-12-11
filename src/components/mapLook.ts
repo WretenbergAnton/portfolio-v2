@@ -3,7 +3,7 @@ export const MAP_STYLE = 'mapbox://styles/mapbox/standard'
 
 /**
  * Mapbox Standard utan ortnamn, med varma färger på land och hav. Hur kartan i övrigt ser ut
- * styrs av ljuset (lightPreset), som följer sidans ljusläge.
+ * styrs av ljuset (lightPreset), som är dag när sidan är ljus och natt när den är mörk.
  */
 export const BASEMAP = {
   colorLand: '#fbf2b8',

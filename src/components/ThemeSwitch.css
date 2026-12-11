@@ -1,0 +1,61 @@
+/*
+ * Knappen i headern som byter mellan ljust och mörkt (ThemeSwitch.tsx). Solen och månen ligger på
+ * samma plats. Den som hör till läget som gäller syns, och den andra är bortvriden, liten och
+ * genomskinlig. När läget byts vrids den ena ut och den andra in, med en fjäderkurva.
+ */
+
+.theme-switch {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.2rem -0.55rem -0.2rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.theme-switch:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.theme-switch__icon {
+  grid-area: 1 / 1;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentColor;
+}
+
+/* Solens strålar är streck. */
+.theme-switch__sun path {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.theme-switch[aria-checked='true'] .theme-switch__sun,
+.theme-switch[aria-checked='false'] .theme-switch__moon {
+  opacity: 0;
+  scale: 0.4;
+}
+
+.theme-switch[aria-checked='true'] .theme-switch__sun {
+  rotate: 90deg;
+}
+
+.theme-switch[aria-checked='false'] .theme-switch__moon {
+  rotate: -90deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch__icon {
+    transition:
+      opacity 0.25s ease,
+      rotate 0.55s cubic-bezier(0.2, 1.25, 0.35, 1),
+      scale 0.55s cubic-bezier(0.2, 1.25, 0.35, 1);
+  }
+}
