@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { subscribeTheme } from '../theme'
+import { AA, AAA, contrast } from './contrast'
 import { parseColor } from './globePalette'
-import type { Rgb } from './globePalette'
 
 /** Textfärgerna som mäts, med namnen de har i index.css. */
 const colors = [
@@ -14,27 +14,8 @@ const colors = [
 /** Ytan som texten i rutan står på, och som färgerna mäts mot. */
 const SURFACE = '--surface'
 
-/** Gränserna i WCAG 2 för vanlig text. */
-const AA = 4.5
-const AAA = 7
-
 /** Sidans färger tonar över till ett nytt ljusläge under en halv sekund (index.css). Så här länge mäts de om. */
 const FADE_MILLISECONDS = 650
-
-/** Hur ljus en färg är för ögat, från 0 för svart till 1 för vitt, så som WCAG 2 räknar. */
-function luminance(rgb: Rgb) {
-  const [red, green, blue] = rgb.map((channel) => {
-    const share = channel / 255
-    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-}
-
-/** Kontrasten mellan två färger enligt WCAG 2, från 1 till 21. */
-function contrast(first: Rgb, second: Rgb) {
-  const [darker, lighter] = [luminance(first), luminance(second)].sort((a, b) => a - b)
-  return (lighter + 0.05) / (darker + 0.05)
-}
 
 /** Kontrasten för var och en av färgerna, så som de ser ut på elementet just nu. */
 function measure(element: Element) {
