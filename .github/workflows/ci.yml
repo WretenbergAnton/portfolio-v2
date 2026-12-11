@@ -1,0 +1,36 @@
+# Kontrollerar varje ändring: Oxlint, typkontroll och ett bygge av sidan.
+# Bygget körs utan Mapbox-token. Sidan visar då den ritade jordgloben i stället för kartan.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# En ny ändring på samma gren avbryter kontrollen av den förra.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typer och bygge
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typkontroll och bygge
+        run: npm run build
