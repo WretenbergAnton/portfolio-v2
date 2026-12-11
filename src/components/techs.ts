@@ -78,6 +78,8 @@ export const TECHS: Tech[] = [
     use: 'Språket under TypeScript',
     can: 'Grunden under allt jag bygger: asynkron kod, moduler och det som webbläsaren och telefonen erbjuder.',
     ...brand(siJavascript),
+    // Den gula syns knappt mot ljus botten, så där används en mörkare guldgul.
+    colorOnLight: '#b07d00',
   },
   {
     name: 'Reanimated',
@@ -106,6 +108,8 @@ export const TECHS: Tech[] = [
     use: 'Databas och backend',
     can: 'Bygger appens backend: lägger upp tabeller, och hämtar och sparar data från appen.',
     ...brand(siSupabase),
+    // Den ljusa gröna blir svag mot ljus botten, så där används en mörkare.
+    colorOnLight: '#249361',
   },
   {
     name: 'GraphQL',
@@ -132,6 +136,8 @@ export const TECHS: Tech[] = [
     use: 'Enhetstester',
     can: 'Enhetstester för logiken, så att en ändring inte tar sönder det som redan fungerar.',
     ...brand(siJest),
+    // Den mörka röda blir svag mot mörk botten, så där används en ljusare.
+    colorOnDark: '#e5484d',
   },
   {
     name: 'Maestro',
@@ -187,6 +193,8 @@ export const TECHS: Tech[] = [
     use: 'Verktyg och skript',
     can: 'Skript och verktyg runt projekten: byggen, tester och sådant som annars görs för hand.',
     ...brand(siNodedotjs),
+    // Lite mörkare grön mot ljus botten, så att loggan når 3:1.
+    colorOnLight: '#3c873a',
   },
   {
     name: 'Python',
