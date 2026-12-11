@@ -59,6 +59,10 @@ Jordgloben i telefonen är en karta från [Mapbox](https://www.mapbox.com/). Kop
 
 När sidan publiceras ska `VITE_MAPBOX_TOKEN` sättas där den byggs. Använd då en egen token som är begränsad till sidans adress, inte kontots standardtoken.
 
+### Delningsbilden
+
+När någon delar sidans länk visas `public/og.jpg`. Länken till bilden måste vara en fullständig adress, så sätt `VITE_SITE_URL` till sidans adress där den byggs, till exempel `https://example.com`. Utan den går sidan att bygga, men bilden följer inte med när länken delas.
+
 ## Kommandon
 
 | Kommando          | Vad det gör                               |
@@ -124,7 +128,8 @@ När sidan publiceras ska `VITE_MAPBOX_TOKEN` sättas där den byggs. Använd d�
 
 - `.github/workflows/ci.yml` – kontrollerna som körs vid varje ändring
 - `docs/` – bilderna i den här filen
-- `public/` – statiska filer som favicon
+- `public/` – statiska filer: favicon och bilden som visas när länken delas
+- `.env` – adressen där sidan ligger, som delningsbilden behöver. Tom tills sidan är publicerad
 
 </details>
 
