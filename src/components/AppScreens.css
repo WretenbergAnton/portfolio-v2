@@ -1,0 +1,932 @@
+/*
+ * En telefon med Toli-appens vyer som sidor på skärmen, återskapade efter appens design
+ * (AppScreens.tsx). Alla mått i vyerna är i appens punkter: --pt är en punkt på en skärm som är
+ * 390 punkter bred, så att en vy skalar med sin bredd. Färgerna är appens egna, i dess mörka och
+ * ljusa läge, som följer sidans ljusläge.
+ */
+
+/*
+ * Telefonen: samma ram i titan, svarta kant och kameraö som telefonen i sidans första vy
+ * (Phone.css). Måtten är i cqw, procent av telefonens bredd.
+ */
+.device {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 9 / 19.5;
+}
+
+.device__body {
+  position: absolute;
+  inset: 0;
+  border-radius: 16.5cqw;
+  background: linear-gradient(145deg, #a3a3a8 0%, #55555a 16%, #2c2c2e 50%, #55555a 84%, #8e8e93 100%);
+  box-shadow: 0 2.5rem 5rem -2rem rgb(0 0 0 / 0.85);
+}
+
+/* Den svarta kanten runt skärmen. */
+.device__body::before {
+  content: '';
+  position: absolute;
+  inset: 1.7cqw;
+  border-radius: 14.9cqw;
+  background: #000;
+}
+
+.device__screen {
+  position: absolute;
+  inset: 3.2cqw;
+  overflow: hidden;
+  border-radius: 13.4cqw;
+  background: #000;
+}
+
+.device__island {
+  position: absolute;
+  top: 6.6cqw;
+  left: 50%;
+  width: 29cqw;
+  height: 8.4cqw;
+  border-radius: 5cqw;
+  background: #000;
+  translate: -50% 0;
+}
+
+.app {
+  /* Appens mörka läge. Gäller i sidans mörka lägen, och när inget läge är valt. */
+  --app-background: #1c1c1e;
+  --app-page: #1c1c1e;
+  --app-card: #2c2c2e;
+  --app-text: #fff;
+  --app-muted: #aeaeb2;
+  --app-primary: #6cc8eb;
+  --app-on-primary: #000;
+  --app-fill: #3a3a3c;
+  --app-line: rgb(108 200 235 / 0.45);
+  --app-glass: rgb(44 44 46 / 0.78);
+  --app-glass-edge: rgb(255 255 255 / 0.12);
+  --app-wallpaper: #1a1d23;
+  --app-pattern: rgb(255 255 255 / 0.05);
+  --app-chat-day: #252930;
+  --app-bubble: #2a2e36;
+  --app-name-pink: #e0a2f3;
+  --app-name-orange: #ffcd6a;
+  --app-sea: #0c1830;
+
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /*
+   * Sidorna ligger bredvid varandra och glider i sidled med scrollningen (--step, från
+   * scrollZoom.ts, där 1 är första sidan). Medan telefonen kommer in står första sidan redan på plats.
+   */
+  translate: calc((var(--at) - max(var(--step, 0), 1)) * 100%) 0;
+}
+
+/* Appens ljusa läge. */
+:is([data-theme='dag'], [data-theme='gryning']) .app {
+  --app-background: #fff;
+  --app-page: #f2f2f7;
+  --app-card: #fff;
+  --app-text: #111214;
+  --app-muted: #6c6c70;
+  --app-primary: #3b86f6;
+  --app-on-primary: #fff;
+  --app-fill: #e5e5ea;
+  --app-line: rgb(59 134 246 / 0.42);
+  --app-glass: rgb(255 255 255 / 0.85);
+  --app-glass-edge: rgb(0 0 0 / 0.08);
+  --app-wallpaper: #eaf1f5;
+  --app-pattern: rgb(59 134 246 / 0.13);
+  --app-chat-day: #fff;
+  --app-bubble: #fff;
+  --app-name-pink: #c44685;
+  --app-name-orange: #ae611c;
+  --app-sea: #a9dcea;
+}
+
+.app__ui {
+  --pt: calc(100cqw / 390);
+
+  position: absolute;
+  inset: 0;
+  background: var(--app-background);
+  color: var(--app-text);
+  font-size: calc(17 * var(--pt));
+  line-height: calc(22 * var(--pt));
+  letter-spacing: 0;
+  user-select: none;
+}
+
+.app__ui b {
+  font-weight: 700;
+}
+
+.app-icon {
+  display: block;
+  width: calc(24 * var(--pt));
+  height: calc(24 * var(--pt));
+}
+
+/* En liten rad i versaler över en titel. */
+.app-eyebrow {
+  font-size: calc(13 * var(--pt));
+  font-weight: 600;
+  line-height: calc(18 * var(--pt));
+  letter-spacing: calc(0.3 * var(--pt));
+  text-transform: uppercase;
+}
+
+/* Ett ansikte eller resans bild, som en rund bild. */
+.app-face {
+  flex: none;
+  width: calc(40 * var(--pt));
+  height: calc(40 * var(--pt));
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+/* En rund knapp av glas. */
+.app-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(40 * var(--pt));
+  height: calc(40 * var(--pt));
+  border: 0.5px solid var(--app-glass-edge);
+  border-radius: 50%;
+  background: var(--app-glass);
+  color: var(--app-primary);
+  box-shadow: 0 calc(1 * var(--pt)) calc(4 * var(--pt)) rgb(0 0 0 / 0.08);
+}
+
+.app-round .app-icon {
+  width: calc(21 * var(--pt));
+  height: calc(21 * var(--pt));
+}
+
+/* Raden överst: klockan, nätet och batteriet. */
+.app-status {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(18 * var(--pt)) calc(30 * var(--pt)) calc(10 * var(--pt)) calc(46 * var(--pt));
+  font-weight: 600;
+}
+
+.app-status svg {
+  height: calc(13 * var(--pt));
+}
+
+/* Strecket längst ner på en telefon utan hemknapp. */
+.app-home {
+  position: absolute;
+  bottom: calc(8 * var(--pt));
+  left: 50%;
+  z-index: 4;
+  width: calc(134 * var(--pt));
+  height: calc(5 * var(--pt));
+  border-radius: calc(3 * var(--pt));
+  background: var(--app-text);
+  translate: -50% 0;
+}
+
+/* Växeln mellan Dagar och Karta. */
+.app-switch {
+  position: absolute;
+  bottom: calc(30 * var(--pt));
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  padding: calc(4 * var(--pt));
+  border: 0.5px solid var(--app-glass-edge);
+  border-radius: 999px;
+  background: var(--app-glass);
+  box-shadow: 0 calc(4 * var(--pt)) calc(14 * var(--pt)) rgb(0 0 0 / 0.16);
+  color: var(--app-text);
+  font-weight: 600;
+  translate: -50% 0;
+  backdrop-filter: blur(12px) saturate(1.6);
+}
+
+.app-switch__half {
+  width: calc(104 * var(--pt));
+  padding: calc(9 * var(--pt)) 0;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.app-switch__half--selected {
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+}
+
+/* Flikarna längst ner. */
+.app-tabs {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: calc(83 * var(--pt));
+  padding: calc(7 * var(--pt)) calc(8 * var(--pt)) 0;
+  border-top: 0.5px solid var(--app-glass-edge);
+  background: var(--app-glass);
+  backdrop-filter: blur(12px) saturate(1.6);
+}
+
+.app-tabs__tab {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: calc(1 * var(--pt));
+  color: var(--app-muted);
+  font-size: calc(10 * var(--pt));
+  font-weight: 500;
+  line-height: calc(13 * var(--pt));
+}
+
+.app-tabs__tab .app-icon {
+  width: calc(27 * var(--pt));
+  height: calc(27 * var(--pt));
+}
+
+.app-tabs__tab--selected {
+  color: var(--app-primary);
+}
+
+/* Antalet olästa. */
+.app-tabs__tab i {
+  position: absolute;
+  top: calc(-3 * var(--pt));
+  left: 50%;
+  min-width: calc(17 * var(--pt));
+  margin-left: calc(5 * var(--pt));
+  padding: 0 calc(4 * var(--pt));
+  border-radius: 999px;
+  background: #ff3b30;
+  color: #fff;
+  font-size: calc(11 * var(--pt));
+  font-style: normal;
+  font-weight: 600;
+  line-height: calc(17 * var(--pt));
+  text-align: center;
+}
+
+/* Ritade motiv i stället för foton */
+
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene--sea {
+  background: linear-gradient(#ffd7a6, #ff9d7b 50%, #f0746c);
+}
+
+.scene--sea .scene__sun {
+  fill: #fff4cc;
+}
+
+.scene--sea .scene__far {
+  fill: #20798b;
+}
+
+.scene--sea .scene__near {
+  fill: #115668;
+}
+
+.scene--hills {
+  background: linear-gradient(#a9d8ff, #e6f5ff);
+}
+
+.scene--hills .scene__sun {
+  fill: #fff;
+}
+
+.scene--hills .scene__far {
+  fill: #6fae74;
+}
+
+.scene--hills .scene__near {
+  fill: #3d7c4a;
+}
+
+.scene--city {
+  background: linear-gradient(#3d2c70, #c65d7c 60%, #ffb47c);
+}
+
+.scene--city .scene__sun {
+  fill: #ffe2a8;
+}
+
+.scene--city .scene__far {
+  fill: #2c2155;
+}
+
+.scene--city .scene__near {
+  fill: #19133a;
+}
+
+.scene--sand {
+  background: linear-gradient(#72bff0, #cdeeff);
+}
+
+.scene--sand .scene__sun {
+  fill: #fff;
+}
+
+.scene--sand .scene__far {
+  fill: #2b8cc2;
+}
+
+.scene--sand .scene__near {
+  fill: #f1d9a8;
+}
+
+/* Rutten: kartan över hela skärmen, och stoppen som en rad kort över dess fot */
+
+/* Text på kartan har appens textfärg, med en kant i sidans färg bakom så att den går att läsa. */
+.app-route {
+  --on-map: var(--app-text);
+  --map-casing: var(--app-background);
+}
+
+/* Havets färg, som syns tills kartan har hämtats och när den inte går att visa. */
+.app-route__map {
+  position: absolute;
+  inset: 0;
+  background: var(--app-sea);
+}
+
+.app-route__gl,
+.app-route__map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Mapbox logga och källhänvisning står mellan korten och växeln, där appen har kartans. */
+.app-route__gl :is(.mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right) {
+  bottom: calc(95 * var(--pt));
+}
+
+.app-route__gl .mapboxgl-ctrl-bottom-left {
+  left: calc(14 * var(--pt));
+}
+
+.app-route__gl .mapboxgl-ctrl-bottom-right {
+  right: calc(14 * var(--pt));
+}
+
+/* De har sina vanliga mått, men i appens punkter, så att de följer med när skärmen visas mindre. */
+.app-route__gl .mapboxgl-ctrl {
+  margin: 0;
+}
+
+.app-route__gl a.mapboxgl-ctrl-logo {
+  width: calc(80 * var(--pt));
+  height: calc(21 * var(--pt));
+  background-size: contain;
+}
+
+.app-route__gl .mapboxgl-ctrl-attrib.mapboxgl-compact {
+  min-height: calc(22 * var(--pt));
+  padding: 0 calc(22 * var(--pt)) 0 0;
+  border-radius: calc(11 * var(--pt));
+}
+
+.app-route__gl .mapboxgl-ctrl-attrib-button {
+  width: calc(22 * var(--pt));
+  height: calc(22 * var(--pt));
+  background-size: contain;
+}
+
+.app-route__gl .mapboxgl-ctrl-attrib-inner {
+  padding: 0 calc(6 * var(--pt));
+  font-size: calc(10 * var(--pt));
+  line-height: calc(22 * var(--pt));
+}
+
+/* En sträcka: en tunn linje i appens blå, och ljusare för det som ligger framför gruppen. */
+.app-route__leg {
+  fill: none;
+  stroke: var(--app-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.app-route__leg--ahead {
+  stroke-opacity: 0.5;
+}
+
+.app-route .app-status {
+  position: absolute;
+  inset: 0 0 auto;
+  color: var(--on-map);
+}
+
+.app-route .app-home {
+  background: var(--on-map);
+}
+
+/* Ett stopp: ett foto med vit kant på en liten kartnål, och namnet under. Nålens spets är platsen. */
+.app-pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.app-pin::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(11 * var(--pt));
+  height: calc(9 * var(--pt));
+  background: #fff;
+  translate: -50% 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.app-pin__photo {
+  position: absolute;
+  bottom: calc(7 * var(--pt));
+  left: 0;
+  width: calc(44 * var(--pt));
+  height: calc(44 * var(--pt));
+  overflow: hidden;
+  border: calc(2.5 * var(--pt)) solid #fff;
+  border-radius: calc(11 * var(--pt));
+  background: #fff;
+  box-shadow: 0 calc(3 * var(--pt)) calc(8 * var(--pt)) rgb(0 0 0 / 0.4);
+  translate: -50% 0;
+}
+
+.app-pin__name {
+  position: absolute;
+  top: calc(3 * var(--pt));
+  left: 0;
+  color: var(--on-map);
+  font-size: calc(13 * var(--pt));
+  font-weight: 700;
+  line-height: calc(17 * var(--pt));
+  white-space: nowrap;
+  text-shadow:
+    0 0 calc(2 * var(--pt)) var(--map-casing),
+    0 0 calc(2 * var(--pt)) var(--map-casing),
+    0 0 calc(4 * var(--pt)) var(--map-casing);
+  translate: -50% 0;
+}
+
+/* Stoppet där gruppen är nu är större, med kant och nål i appens blå. */
+.app-pin--here {
+  z-index: 1;
+}
+
+.app-pin--here::before {
+  background: var(--app-primary);
+}
+
+.app-pin--here .app-pin__photo {
+  width: calc(56 * var(--pt));
+  height: calc(56 * var(--pt));
+  border-color: var(--app-primary);
+  border-radius: calc(14 * var(--pt));
+}
+
+/* Raden av kort: det valda i mitten, och en bit av grannarna på var sida. */
+.app-stops {
+  position: absolute;
+  right: 0;
+  bottom: calc(122 * var(--pt));
+  left: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: calc(8 * var(--pt));
+}
+
+.app-stops__card {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(16 * var(--pt));
+  width: calc(334 * var(--pt));
+  min-height: calc(117 * var(--pt));
+  padding: calc(16 * var(--pt));
+  border-radius: calc(28 * var(--pt));
+  background: var(--app-background);
+  box-shadow: 0 calc(4 * var(--pt)) calc(14 * var(--pt)) rgb(0 0 0 / 0.16);
+}
+
+.app-stops__thumb {
+  flex: none;
+  width: calc(60 * var(--pt));
+  height: calc(60 * var(--pt));
+  overflow: hidden;
+  border-radius: calc(12 * var(--pt));
+}
+
+.app-stops__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(1 * var(--pt));
+  min-width: 0;
+  color: var(--app-muted);
+  font-size: calc(13 * var(--pt));
+  line-height: calc(18 * var(--pt));
+}
+
+.app-stops__text b {
+  color: var(--app-text);
+  font-size: calc(22 * var(--pt));
+  line-height: calc(28 * var(--pt));
+}
+
+.app-stops__text .app-eyebrow {
+  color: var(--app-primary);
+}
+
+.app-stops__card > .app-icon {
+  width: calc(18 * var(--pt));
+  height: calc(18 * var(--pt));
+  color: var(--app-muted);
+  opacity: 0.7;
+}
+
+/* Dagsprogrammet: veckan i ett kort överst, och dagen under det */
+
+.app-days {
+  background: var(--app-page);
+}
+
+.app-week {
+  position: relative;
+  z-index: 1;
+  padding-bottom: calc(8 * var(--pt));
+  border-radius: 0 0 calc(20 * var(--pt)) calc(20 * var(--pt));
+  background: var(--app-card);
+}
+
+.app-week__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(4 * var(--pt)) calc(20 * var(--pt)) 0;
+}
+
+.app-week__top b {
+  font-size: calc(34 * var(--pt));
+  line-height: calc(41 * var(--pt));
+  letter-spacing: calc(-0.4 * var(--pt));
+}
+
+.app-week__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: calc(14 * var(--pt)) calc(10 * var(--pt)) 0;
+}
+
+.app-week__day {
+  display: grid;
+  justify-items: center;
+  gap: calc(6 * var(--pt));
+}
+
+.app-week__day i {
+  color: var(--app-muted);
+  font-size: calc(13 * var(--pt));
+  font-style: normal;
+  font-weight: 600;
+  line-height: calc(18 * var(--pt));
+}
+
+.app-week__day b {
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--pt));
+  height: calc(40 * var(--pt));
+  border-radius: 50%;
+  font-family: ui-rounded, inherit;
+  font-size: calc(20 * var(--pt));
+  font-weight: 500;
+}
+
+.app-week__day--selected b {
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  font-weight: 600;
+}
+
+/* En prick under varje dag som har ett program. */
+.app-week__day::after {
+  content: '';
+  width: calc(5 * var(--pt));
+  height: calc(5 * var(--pt));
+  border-radius: 50%;
+  background: var(--app-primary);
+}
+
+.app-week__grabber {
+  display: block;
+  width: calc(36 * var(--pt));
+  height: calc(5 * var(--pt));
+  margin: calc(9 * var(--pt)) auto 0;
+  border-radius: 999px;
+  background: var(--app-fill);
+}
+
+/* Dagens foto, som fortsätter upp under veckans kort, med dagens nummer, datum och namn. */
+.app-days__day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  height: calc(226 * var(--pt));
+  margin-top: calc(-20 * var(--pt));
+  padding: 0 calc(20 * var(--pt)) calc(16 * var(--pt));
+  overflow: hidden;
+  border-radius: 0 0 calc(20 * var(--pt)) calc(20 * var(--pt));
+  color: #fff;
+}
+
+.app-days__day .scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Fotot mörknar nedåt, så att texten på det går att läsa. */
+.app-days__day::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.62));
+}
+
+.app-days__day > :is(span, b) {
+  position: relative;
+  z-index: 1;
+}
+
+.app-days__day .app-eyebrow {
+  color: #ebebf0;
+}
+
+.app-days__day b {
+  font-size: calc(30 * var(--pt));
+  line-height: calc(36 * var(--pt));
+  letter-spacing: calc(-0.3 * var(--pt));
+}
+
+.app-days__today {
+  margin-bottom: calc(6 * var(--pt));
+  padding: calc(2 * var(--pt)) calc(10 * var(--pt));
+  border-radius: 999px;
+  background: #6cc8eb;
+  color: #000;
+  font-size: calc(13 * var(--pt));
+  font-weight: 600;
+  line-height: calc(18 * var(--pt));
+}
+
+/* Dagens plan: en punkt per sak, på en linje. */
+.app-plan {
+  display: grid;
+  margin: calc(16 * var(--pt)) calc(16 * var(--pt)) 0;
+  padding: calc(7 * var(--pt)) calc(16 * var(--pt));
+  border-radius: calc(20 * var(--pt));
+  background: var(--app-card);
+}
+
+.app-plan span {
+  position: relative;
+  padding: calc(9 * var(--pt)) 0 calc(9 * var(--pt)) calc(30 * var(--pt));
+}
+
+.app-plan span::before {
+  content: '';
+  position: absolute;
+  top: calc(13 * var(--pt));
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: calc(14 * var(--pt));
+  height: calc(14 * var(--pt));
+  border: calc(2 * var(--pt)) solid var(--app-primary);
+  border-radius: 50%;
+  background: var(--app-card);
+}
+
+.app-plan span::after {
+  content: '';
+  position: absolute;
+  top: calc(20 * var(--pt));
+  bottom: calc(-13 * var(--pt));
+  left: calc(6 * var(--pt));
+  width: calc(2 * var(--pt));
+  background: var(--app-line);
+}
+
+.app-plan span:last-child::after {
+  display: none;
+}
+
+.app-days__note {
+  display: block;
+  margin: calc(10 * var(--pt)) calc(32 * var(--pt)) 0;
+  color: var(--app-muted);
+  font-size: calc(13 * var(--pt));
+  line-height: calc(18 * var(--pt));
+}
+
+.app-days .app-switch {
+  bottom: calc(95 * var(--pt));
+}
+
+/* Chatten */
+
+.app-chat {
+  display: flex;
+  flex-direction: column;
+  background: var(--app-wallpaper);
+}
+
+/* Bakgrundens mönster: små resesymboler i en svag ton av sidan. */
+.app-chat__pattern {
+  position: absolute;
+  inset: 0;
+  background: var(--app-pattern);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='14' cy='16' r='4'/%3E%3Cpath d='M44 10v8M40 14h8M66 20q4-4 8 0t8 0M57 52l10-5-3 10-2.5-4.5zM12 80q4-4 8 0t8 0M50 78v8M46 82h8'/%3E%3Ccircle cx='82' cy='62' r='3.4'/%3E%3Ccircle cx='30' cy='52' r='1' fill='black'/%3E%3Ccircle cx='74' cy='88' r='1' fill='black'/%3E%3C/svg%3E")
+    0 0 / calc(96 * var(--pt)) calc(96 * var(--pt));
+}
+
+.app-chat__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(16 * var(--pt)) calc(8 * var(--pt));
+}
+
+.app-chat__title {
+  display: grid;
+  justify-items: center;
+  padding: calc(5 * var(--pt)) calc(24 * var(--pt)) calc(6 * var(--pt));
+  border: 0.5px solid var(--app-glass-edge);
+  border-radius: 999px;
+  background: var(--app-glass);
+  color: var(--app-muted);
+  font-size: calc(13 * var(--pt));
+  line-height: calc(17 * var(--pt));
+}
+
+.app-chat__title b {
+  color: var(--app-text);
+  font-size: calc(15 * var(--pt));
+  font-weight: 600;
+  line-height: calc(20 * var(--pt));
+}
+
+.app-chat__messages {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(8 * var(--pt));
+  padding: 0 calc(8 * var(--pt)) calc(10 * var(--pt));
+}
+
+/* Dagen, som en liten bricka mellan meddelandena. */
+.app-chat__day {
+  align-self: center;
+  padding: calc(3 * var(--pt)) calc(10 * var(--pt));
+  border-radius: 999px;
+  background: var(--app-chat-day);
+  color: var(--app-muted);
+  font-size: calc(13 * var(--pt));
+  line-height: calc(18 * var(--pt));
+}
+
+/* Någon annans meddelanden, med ansiktet bredvid det sista. */
+.app-chat__group {
+  --name: var(--app-muted);
+  --face: linear-gradient(#72d5fd, #2a9ef1);
+
+  display: flex;
+  align-items: flex-end;
+  gap: calc(6 * var(--pt));
+}
+
+.app-chat__group--pink {
+  --name: var(--app-name-pink);
+  --face: linear-gradient(#e0a2f3, #d669ed);
+}
+
+.app-chat__group--orange {
+  --name: var(--app-name-orange);
+  --face: linear-gradient(#ffcd6a, #ffa85c);
+}
+
+.app-chat__group > div {
+  display: grid;
+  justify-items: start;
+  gap: calc(3 * var(--pt));
+}
+
+.app-chat__face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(32 * var(--pt));
+  height: calc(32 * var(--pt));
+  border-radius: 50%;
+  background: var(--face);
+  color: #fff;
+  font-size: calc(12 * var(--pt));
+  font-weight: 600;
+}
+
+.app-bubble {
+  max-width: calc(272 * var(--pt));
+  padding: calc(7 * var(--pt)) calc(12 * var(--pt)) calc(8 * var(--pt));
+  border-radius: calc(18 * var(--pt));
+  background: var(--app-bubble);
+  box-shadow: 0 calc(0.5 * var(--pt)) calc(1 * var(--pt)) rgb(0 0 0 / 0.1);
+}
+
+.app-bubble b {
+  display: block;
+  color: var(--name);
+  font-size: calc(15 * var(--pt));
+  font-weight: 600;
+  line-height: calc(20 * var(--pt));
+}
+
+.app-bubble time {
+  margin-left: calc(8 * var(--pt));
+  color: var(--app-muted);
+  font-size: calc(12 * var(--pt));
+  white-space: nowrap;
+}
+
+/* Det sista meddelandet i en rad har ett spetsigare hörn mot den som skrev. */
+.app-chat__group .app-bubble:last-child {
+  border-bottom-left-radius: calc(5 * var(--pt));
+}
+
+/* Ens egna meddelanden: i appens blå, till höger. */
+.app-bubble--sent {
+  align-self: flex-end;
+  border-bottom-right-radius: calc(5 * var(--pt));
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+}
+
+.app-bubble--sent time {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.app-bubble--sent .app-icon {
+  display: inline-block;
+  width: calc(12 * var(--pt));
+  height: calc(12 * var(--pt));
+  vertical-align: calc(-1.5 * var(--pt));
+  stroke-width: 2.6;
+}
+
+/* Fältet att skriva i, med knappen för foton till vänster och skicka till höger. */
+.app-chat__composer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--pt));
+  padding: calc(6 * var(--pt)) calc(12 * var(--pt)) calc(34 * var(--pt));
+}
+
+.app-chat__field {
+  flex: 1;
+  padding: calc(9 * var(--pt)) calc(16 * var(--pt));
+  border: 0.5px solid var(--app-glass-edge);
+  border-radius: 999px;
+  background: var(--app-glass);
+  color: var(--app-muted);
+}
+
+/* Skicka är blekare medan fältet är tomt. */
+.app-round--send {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--app-primary) 55%, var(--app-wallpaper));
+  color: var(--app-on-primary);
+}
