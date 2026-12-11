@@ -1,0 +1,134 @@
+.header {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 1.3rem 0.55rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, color-mix(in srgb, var(--background), #fff var(--lift)) 62%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  translate: -50% 0;
+  transition:
+    opacity 0.35s ease,
+    translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dold: uppglidd ur bild. Den som tabbar till något i headern får ner den igen. */
+.header--hidden:not(:has(:focus-visible)) {
+  pointer-events: none;
+  translate: -50% calc(-100% - 2rem);
+}
+
+.header a {
+  text-decoration: none;
+}
+
+/* Namnet, med en rad under om vad jag gör. */
+.header__name {
+  display: grid;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.header__role {
+  color: var(--text-soft);
+  font-size: 0.76rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.header__divider {
+  width: 1px;
+  height: 1.5rem;
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+}
+
+.header__link {
+  color: var(--text-soft);
+  transition:
+    color 0.15s ease,
+    background-color 0.25s ease;
+}
+
+.header__link:hover {
+  color: var(--text);
+}
+
+/*
+ * Länkarna till sidans delar: var och en en liten platta, och den till delen man är i är fylld.
+ * Plattorna har luft runt texten, så raden är indragen lika mycket för att texten ska stå i linje.
+ */
+.header__nav {
+  display: flex;
+  gap: 0.1rem;
+  margin: 0 -0.4rem;
+}
+
+.header__nav .header__link,
+.header__nav .header__link:focus-visible {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+}
+
+.header__link[aria-current] {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+
+/*
+ * Smalare fönster: det som ryms minst väl tas bort i tur och ordning. Först länken till GitHub,
+ * som också står i avslutningen, sedan länkarna till de delar som kommer först på sidan.
+ */
+@media (max-width: 46rem) {
+  .header__github,
+  .header__divider--github {
+    display: none;
+  }
+}
+
+@media (max-width: 35rem) {
+  .header {
+    gap: 0.8rem;
+    padding: 0.5rem 1rem 0.5rem 1.2rem;
+  }
+
+  .header__nav .header__link:nth-child(1) {
+    display: none;
+  }
+}
+
+@media (max-width: 27rem) {
+  .header__nav .header__link:nth-child(2) {
+    display: none;
+  }
+}
+
+/* De smalaste telefonerna: lite mindre luft, så att plattan ryms inom fönstret. */
+@media (max-width: 22rem) {
+  .header {
+    gap: 0.55rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.95rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    transition: opacity 0.35s ease;
+  }
+
+  /* Utan rörelse tonar den bort på stället. */
+  .header--hidden:not(:has(:focus-visible)) {
+    opacity: 0;
+    translate: -50% 0;
+  }
+}
