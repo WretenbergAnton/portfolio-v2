@@ -1,0 +1,1062 @@
+/*
+ * Det jag är bra på: sju rutor som var och en visar sin sak i rummet. Under dem rullar teknikerna
+ * förbi i en banderoll (TechBanner.css). Rubriken, rutnätet och rutornas utseende står i Section.css.
+ * Sektionen ligger som ett ark med rundade hörn som glider upp över himlen när man har scrollat
+ * förbi det som finns inne i telefonen.
+ */
+
+.skills {
+  /* Arket skjuter in över första vyn med sina rundade hörn (--sheet-radius står i index.css). */
+  margin-top: calc(var(--sheet-radius) * -1);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+
+/*
+ * En ruta: vad det gäller överst, det som visas i mitten och en förklaring under. I de två första
+ * raderna står en bred och en smal ruta, åt varsitt håll, och sedan kommer tre lika breda.
+ */
+.skill {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 5;
+}
+
+.skill--wide {
+  grid-column: span 7;
+}
+
+.skill--third {
+  grid-column: span 4;
+}
+
+/*
+ * Det som visas tar platsen som blir över, så att förklaringarna i en rad hamnar på samma höjd.
+ * Det ligger en aning över rutans yta: när rutan lutar glider det lite åt samma håll som pekaren.
+ */
+.skill__demo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  margin: clamp(1.25rem, 2.4vw, 1.9rem) 0 0;
+  /* Det som visas rättar sig efter den här bredden (se @container längre ner). */
+  container-type: inline-size;
+  translate: calc(var(--px, 0) * 5px) calc(var(--py, 0) * 5px);
+  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.skill__note {
+  max-width: 31rem;
+  margin-top: 1.1rem;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/*
+ * Design: ett litet gränssnitt isärdraget i sina lager (DesignLayers.tsx), sett snett uppifrån,
+ * och bredvid det vad varje lager är.
+ */
+
+.layers {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+
+.layers__scene {
+  display: grid;
+  min-height: 19rem;
+  place-items: center;
+}
+
+/*
+ * Stapeln av lager. --gap är hur högt ett lager svävar över det under. --turn är hur stapeln är
+ * vriden och --lean hur mycket den ligger ner (1 är rakt uppifrån). Båda ändras lite efter var
+ * pekaren är. Stapeln är flyttad ner hälften av det lagren sticker upp, så att den står mitt i sin yta.
+ */
+.layers__stack {
+  --gap: 2.35rem;
+  --turn: calc(-38deg + var(--px, 0) * 7deg);
+  --lean: calc(0.56 + var(--py, 0) * 0.05);
+
+  position: relative;
+  width: 10.75rem;
+  aspect-ratio: 3 / 4;
+  translate: 0 calc(var(--gap) * 1.5);
+}
+
+/*
+ * Ett lager: en skiva av glas med sitt innehåll på, lyft efter sin plats i stapeln (--level).
+ * Skivan vrids och trycks ihop på höjden, som när man ser den snett uppifrån på långt håll.
+ * Det är vanliga platta förändringar, så kanterna ritas skarpa. --glass är hur tät skivan är:
+ * de övre är nästan genomskinliga, så att det som ligger under syns.
+ */
+.layers__plate {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--text) 17%, transparent);
+  border-radius: 1.45rem;
+  background: color-mix(in srgb, color-mix(in srgb, var(--surface) 93%, var(--text)) var(--glass, 58%), transparent);
+  inset: 0;
+  transform: scaleY(var(--lean)) rotate(var(--turn));
+  translate: 0 calc(var(--level) * var(--gap) * -1);
+}
+
+.layers__plate i {
+  position: absolute;
+}
+
+/* Botten: sidans bakgrund, med skuggan som hela stapeln kastar. */
+.layers__plate--background {
+  --level: 0;
+
+  border-color: var(--card-line);
+  background: var(--background);
+  box-shadow: -1.1rem 1.5rem 2.4rem -0.6rem color-mix(in srgb, var(--shadow) 42%, transparent);
+}
+
+/* Ytorna: en ruta och en knapps botten. */
+.layers__plate--surface {
+  --level: 1;
+}
+
+.layers__plate--surface i {
+  border: 1px solid var(--card-line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+}
+
+.layers__plate--surface i:nth-child(1) {
+  inset: 21% 9% 37%;
+}
+
+.layers__plate--surface i:nth-child(2) {
+  border-radius: 999px;
+  inset: 74% 9% 11% 66%;
+}
+
+/* Texten: en rubrik överst och tre rader i rutan, i sidans tre textfärger. */
+.layers__plate--text {
+  --level: 2;
+  --glass: 20%;
+}
+
+.layers__plate--text i {
+  left: 16%;
+  height: 4.6%;
+  border-radius: 999px;
+  background: var(--text);
+}
+
+.layers__plate--text i:nth-child(1) {
+  top: 8.5%;
+  left: 9%;
+  width: 44%;
+  height: 6%;
+}
+
+.layers__plate--text i:nth-child(2) {
+  top: 29%;
+  width: 46%;
+}
+
+.layers__plate--text i:nth-child(3) {
+  top: 38.5%;
+  width: 60%;
+  background: var(--text-soft);
+}
+
+.layers__plate--text i:nth-child(4) {
+  top: 48%;
+  width: 36%;
+  background: var(--text-faint);
+}
+
+/* Accenten: knappen och pricken uppe i hörnet. */
+.layers__plate--accent {
+  --level: 3;
+  --glass: 0%;
+}
+
+.layers__plate--accent i {
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+}
+
+.layers__plate--accent i:nth-child(1) {
+  border-radius: 999px;
+  inset: 74% 39% 11% 9%;
+}
+
+.layers__plate--accent i:nth-child(2) {
+  top: 6.5%;
+  right: 9%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+/* Vad lagren är, uppifrån och ner i samma ordning som de ligger. */
+.layers__legend {
+  display: grid;
+  gap: 1rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layers__legend li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.layers__dot {
+  grid-row: span 2;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  /* Kanten gör att också färger som ligger nära rutans egen syns. */
+  border: 1px solid var(--card-line);
+  border-radius: 0.5rem;
+}
+
+.layers__legend strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.layers__legend li > span:last-child {
+  color: var(--text-faint);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+/* Smal ruta: stapeln överst och förklaringen i två spalter under. */
+@container (max-width: 27rem) {
+  .layers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layers__scene {
+    min-height: 18rem;
+  }
+
+  .layers__legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tillgänglighet: en rad per textfärg, med kontrasten och nivån den når */
+
+.contrast {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.contrast tbody tr + tr {
+  border-top: 1px solid var(--hairline);
+}
+
+.contrast tbody :is(th, td) {
+  padding: 0.72rem 0;
+}
+
+.contrast tbody th {
+  color: var(--text-soft);
+  font-size: 0.98rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* Färgen själv, som de två bokstäverna den mäts på. */
+.contrast__sample {
+  display: inline-block;
+  width: 2.6rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.contrast__ratio {
+  font-size: 1.05rem;
+  font-weight: 600;
+  /* Siffror med samma bredd, så att de inte hoppar medan färgerna tonar över. */
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.contrast__level {
+  width: 4.4rem;
+  text-align: right;
+}
+
+.contrast__level span {
+  display: inline-block;
+  min-width: 2.9rem;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Godkänd nivå står i grönt. */
+.contrast__level span[data-passes='true'] {
+  border-color: color-mix(in srgb, var(--card-good) 42%, transparent);
+  background: color-mix(in srgb, var(--card-good) 11%, transparent);
+  color: var(--card-good);
+}
+
+/*
+ * Kartor: resan på en karta som ligger som en platta i rummet (MiniMap.tsx räknar ut bilden),
+ * i jordglobens färger och med orterna som text ovanpå.
+ */
+
+.minimap {
+  position: relative;
+  width: 100%;
+  /* Ungefär bildens form, tills kartan har hämtats och sätter den exakta. */
+  aspect-ratio: 5 / 3;
+  margin: 0;
+}
+
+.minimap svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+
+.minimap__shadow {
+  fill: var(--shadow);
+  opacity: 0.4;
+}
+
+/* Plattans kant: havets färg i skugga. */
+.minimap__side {
+  fill: color-mix(in srgb, var(--globe-water) 58%, #000);
+}
+
+.minimap__water {
+  fill: var(--globe-water);
+}
+
+.minimap__land {
+  fill: var(--globe-land);
+}
+
+.minimap__grid {
+  fill: none;
+  stroke: var(--globe-air);
+  stroke-width: 0.7;
+  stroke-opacity: 0.14;
+}
+
+/* Ljuset som tar i plattans överkant. */
+.minimap__rim {
+  fill: none;
+  stroke: color-mix(in srgb, #fff 34%, transparent);
+  stroke-width: 1;
+}
+
+/* En sträcka: bågen i luften, och skuggan den kastar på kartan. */
+.minimap__leg,
+.minimap__shade {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.minimap__leg {
+  stroke: var(--globe-route);
+  stroke-width: 2.8;
+}
+
+.minimap__shade {
+  stroke: #000;
+  stroke-width: 2.6;
+  stroke-opacity: 0.2;
+}
+
+/* En ort: en ring i resans färg som ligger på kartan. */
+.minimap__stop {
+  fill: var(--globe-stop);
+  stroke: var(--globe-route);
+  stroke-width: 2.4;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Ortens namn, med en tunn kant i samma färg som ringens mitt så att det syns mot både land och hav. */
+.minimap__name {
+  --edge: var(--globe-stop);
+  --gap: 0.55rem;
+
+  position: absolute;
+  color: var(--globe-label);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow:
+    1px 0 var(--edge),
+    -1px 0 var(--edge),
+    0 1px var(--edge),
+    0 -1px var(--edge);
+}
+
+.minimap__name--top {
+  translate: -50% calc(-100% - var(--gap));
+}
+
+.minimap__name--bottom {
+  translate: -50% var(--gap);
+}
+
+.minimap__name--left {
+  translate: calc(-100% - var(--gap)) -50%;
+}
+
+.minimap__name--right {
+  translate: var(--gap) -50%;
+}
+
+/*
+ * Animation: en rad kort i rummet (CardFlow.tsx). Kortet i mitten står rakt mot en och de andra är
+ * vinklade bakåt åt sidorna. Alla mått är i em, så att raden krymper med rutans bredd.
+ */
+
+.flow {
+  display: grid;
+  flex: 1;
+  min-height: 15rem;
+  place-items: center;
+  perspective: 58rem;
+  /* Raden tonar ut mot sidorna, där korten kommer in och går ut. */
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+}
+
+.flow__stage {
+  position: relative;
+  width: 9.5em;
+  height: 12.5em;
+  font-size: clamp(0.5rem, 2.7cqi, 1rem);
+  transform-style: preserve-3d;
+}
+
+/* Ett kort: en bild överst och två rader text under. */
+.flow__card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+  padding: 0.7em 0.7em 1em;
+  border: 1px solid var(--card-line);
+  border-radius: 1.3em;
+  background: var(--card-raised);
+  box-shadow: var(--card-drop);
+  inset: 0;
+}
+
+.flow__art {
+  flex: 1;
+  margin-bottom: 0.2em;
+  border-radius: 0.75em;
+  background:
+    radial-gradient(circle at 28% 24%, rgb(255 255 255 / 0.4), transparent 46%),
+    linear-gradient(var(--art-angle, 160deg), var(--art-from, var(--accent)), var(--art-to, var(--accent-deep)));
+}
+
+.flow__line {
+  width: 68%;
+  height: 0.5em;
+  margin-left: 0.2em;
+  border-radius: 999px;
+  background: var(--text);
+}
+
+.flow__line + .flow__line {
+  width: 42%;
+  background: var(--text-faint);
+}
+
+/* Bilderna går i lägets två accentfärger, lite olika på varje kort. */
+.flow__card:nth-child(2) {
+  --art-angle: 215deg;
+  --art-from: color-mix(in oklab, var(--accent) 72%, #fff);
+  --art-to: var(--accent);
+}
+
+.flow__card:nth-child(3) {
+  --art-angle: 135deg;
+  --art-from: var(--accent-deep);
+  --art-to: color-mix(in oklab, var(--accent-deep) 62%, #000);
+}
+
+.flow__card:nth-child(4) {
+  --art-angle: 190deg;
+  --art-from: color-mix(in oklab, var(--accent) 50%, var(--accent-deep));
+  --art-to: color-mix(in oklab, var(--accent-deep) 78%, #fff);
+}
+
+.flow__card:nth-child(5) {
+  --art-angle: 120deg;
+  --art-from: color-mix(in oklab, var(--accent) 80%, #000);
+  --art-to: var(--accent);
+}
+
+/* Kortens platser när raden står stilla, från höger till vänster. */
+.flow__card:nth-child(1) {
+  opacity: 0.5;
+  transform: translateX(15em) translateZ(-11em) rotateY(-58deg);
+}
+
+.flow__card:nth-child(2) {
+  transform: translateX(8.6em) translateZ(-6em) rotateY(-46deg);
+}
+
+.flow__card:nth-child(4) {
+  transform: translateX(-8.6em) translateZ(-6em) rotateY(46deg);
+}
+
+.flow__card:nth-child(5) {
+  opacity: 0.5;
+  transform: translateX(-15em) translateZ(-11em) rotateY(58deg);
+}
+
+/*
+ * Ett varv i raden: kortet vilar på en plats, fjädrar vidare till nästa och går till slut ut till
+ * vänster och kommer in igen från höger. Alla kort går samma varv, vart och ett ett steg efter det
+ * förra (--i), så att de flyttar sig samtidigt.
+ */
+@keyframes flow {
+  0%,
+  13% {
+    opacity: 0.5;
+    transform: translateX(15em) translateZ(-11em) rotateY(-58deg);
+  }
+
+  20%,
+  33% {
+    opacity: 1;
+    transform: translateX(8.6em) translateZ(-6em) rotateY(-46deg);
+  }
+
+  40%,
+  53% {
+    opacity: 1;
+    transform: translateX(0) translateZ(0) rotateY(0deg);
+  }
+
+  60%,
+  73% {
+    opacity: 1;
+    transform: translateX(-8.6em) translateZ(-6em) rotateY(46deg);
+  }
+
+  80% {
+    opacity: 0.5;
+    transform: translateX(-15em) translateZ(-11em) rotateY(58deg);
+  }
+
+  93% {
+    opacity: 0.5;
+    transform: translateX(-15em) translateZ(-11em) rotateY(58deg);
+    animation-timing-function: ease-in;
+  }
+
+  96.4% {
+    opacity: 0;
+    transform: translateX(-19em) translateZ(-14em) rotateY(62deg);
+    animation-timing-function: step-end;
+  }
+
+  96.5% {
+    opacity: 0;
+    transform: translateX(19em) translateZ(-14em) rotateY(-62deg);
+    animation-timing-function: ease-out;
+  }
+
+  100% {
+    opacity: 0.5;
+    transform: translateX(15em) translateZ(-11em) rotateY(-58deg);
+  }
+}
+
+/*
+ * Test: en pipeline som kör (Pipeline.tsx). Panelen står lite vriden i rummet. Steget som körs
+ * lyfter från den och fylls på medan det arbetar, och länken till nästa steg blir grön när det är klart.
+ */
+
+.pipeline {
+  display: grid;
+  flex: 1;
+  min-height: 17rem;
+  place-items: center;
+  perspective: 50rem;
+}
+
+.pipeline__panel {
+  width: min(100%, 17.5rem);
+  transform: rotateX(8deg) rotateY(14deg);
+  transform-style: preserve-3d;
+}
+
+/* Hur långt pipelinen har kommit: i ord och som en stapel. */
+.pipeline__status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+  padding: 0 0.2rem;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color 0.4s ease;
+}
+
+.pipeline__panel[data-done='true'] .pipeline__status {
+  color: var(--card-good);
+}
+
+.pipeline__bar {
+  flex: 1;
+  overflow: hidden;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--card-line);
+}
+
+.pipeline__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--card-good);
+  transform-origin: 0 50%;
+  transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pipeline__steps {
+  --between: 0.5rem;
+
+  display: grid;
+  gap: var(--between);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+
+/* Ett steg: väntar, körs eller är godkänt (data-state). */
+.pipeline__steps li {
+  --inset: 0.8rem;
+  --mark: 1.15rem;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem var(--inset);
+  border: 1px solid var(--card-line);
+  border-radius: 0.85rem;
+  background: var(--card-raised);
+  color: var(--text-faint);
+  font-size: 0.88rem;
+  transition:
+    transform 0.7s var(--spring),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease,
+    color 0.3s ease;
+}
+
+/* Länken upp till steget före, i linje med märkena. Den blir grön när steget före är godkänt. */
+.pipeline__steps li + li::before {
+  position: absolute;
+  top: calc(var(--between) * -1 - 1px);
+  left: calc(var(--inset) + var(--mark) / 2 - 1px);
+  width: 2px;
+  height: var(--between);
+  background: var(--card-line);
+  content: '';
+  transition: background-color 0.4s ease;
+}
+
+.pipeline__steps li[data-state='passed'] + li::before {
+  background: var(--card-good);
+}
+
+/* Linjen i stegets nederkant, som fylls på medan steget körs. */
+.pipeline__steps li::after {
+  position: absolute;
+  right: 0.85rem;
+  bottom: -1px;
+  left: 0.85rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-deep));
+  content: '';
+  opacity: 0;
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
+
+.pipeline__steps li[data-state='running'] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--card-line));
+  box-shadow: var(--card-drop);
+  color: var(--text);
+  transform: translateZ(2rem);
+}
+
+.pipeline__steps li[data-state='running']::after {
+  animation: pipeline-work 1.2s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+
+.pipeline__steps li[data-state='passed'] {
+  color: var(--text-soft);
+}
+
+/* Märket framför steget: en tom ring, en ring som snurrar eller en grön bock. */
+.pipeline__mark {
+  display: grid;
+  flex: none;
+  width: var(--mark);
+  aspect-ratio: 1;
+  border: 1.5px solid var(--card-line);
+  border-radius: 50%;
+  place-items: center;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.pipeline__mark::after {
+  width: 0.26rem;
+  height: 0.5rem;
+  border: solid var(--surface);
+  border-width: 0 2px 2px 0;
+  content: '';
+  rotate: 45deg;
+  scale: 0;
+  transition: scale 0.45s var(--spring);
+  translate: 0 -10%;
+}
+
+[data-state='running'] > .pipeline__mark {
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  border-top-color: var(--accent);
+  animation: pipeline-spin 0.8s linear infinite;
+}
+
+[data-state='passed'] > .pipeline__mark {
+  border-color: var(--card-good);
+  background: var(--card-good);
+  animation: pipeline-pop 0.5s var(--spring);
+}
+
+[data-state='passed'] > .pipeline__mark::after {
+  scale: 1;
+}
+
+@keyframes pipeline-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Märket växer till en aning när steget blir godkänt. */
+@keyframes pipeline-pop {
+  from {
+    scale: 0.6;
+  }
+}
+
+/* Linjen i stegets nederkant växer från vänster till höger under tiden steget körs (Pipeline.tsx). */
+@keyframes pipeline-work {
+  from {
+    opacity: 1;
+    scale: 0 1;
+  }
+
+  85% {
+    opacity: 1;
+    scale: 1 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1 1;
+  }
+}
+
+/*
+ * Responsivt: en liten sida i en ram som lutar bakåt (Reflow.tsx). Ramen ändrar bredd av sig
+ * själv, och sidan i den läggs om efter bredden med reglerna här under.
+ */
+
+.reflow {
+  display: grid;
+  flex: 1;
+  min-height: 15rem;
+  place-items: center;
+  perspective: 50rem;
+}
+
+.reflow__frame {
+  overflow: hidden;
+  width: 100%;
+  max-width: 19rem;
+  height: 12.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--card-line);
+  border-radius: 1.1rem;
+  background: var(--background);
+  box-shadow: var(--card-drop);
+  /* Sidan i ramen rättar sig efter ramens bredd. */
+  container-type: inline-size;
+  transform: rotateX(16deg);
+}
+
+/* Bred ram, som en dator: menyn längs vänsterkanten, en stor bild och tre rutor i rad under. */
+.reflow__page {
+  display: grid;
+  height: 100%;
+  gap: 0.45rem;
+  grid-template:
+    'nav hero hero hero' 1.25fr
+    'nav a b c' 1fr / 2.5rem 1fr 1fr 1fr;
+}
+
+.reflow__page > * {
+  border: 1px solid var(--card-edge);
+  border-radius: 0.55rem;
+  background: var(--surface);
+}
+
+.reflow__nav {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+  grid-area: nav;
+}
+
+.reflow__hero {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 26% 22%, rgb(255 255 255 / 0.36), transparent 48%),
+    linear-gradient(150deg, var(--accent), var(--accent-deep));
+  grid-area: hero;
+}
+
+.reflow__tile:nth-of-type(3) {
+  grid-area: a;
+}
+
+.reflow__tile:nth-of-type(4) {
+  grid-area: b;
+}
+
+.reflow__tile:nth-of-type(5) {
+  grid-area: c;
+}
+
+/* Mellanbred ram, som en surfplatta: menyn överst, och rutorna två i bredd med den tredje under. */
+@container (max-width: 14rem) {
+  .reflow__page {
+    grid-template:
+      'nav nav' 1rem
+      'hero hero' 1.35fr
+      'a b' 1fr
+      'c c' 0.6fr / 1fr 1fr;
+  }
+}
+
+/* Smal ram, som en telefon: allt i en spalt. */
+@container (max-width: 9.5rem) {
+  .reflow__page {
+    grid-template:
+      'nav' 0.9rem
+      'hero' 1.6fr
+      'a' 1fr
+      'b' 1fr
+      'c' 1fr / 1fr;
+  }
+}
+
+/* Ramens bredd under ett varv: dator, surfplatta, telefon och tillbaka, med en vila på varje. */
+@keyframes reflow {
+  0%,
+  12% {
+    width: 100%;
+  }
+
+  26%,
+  38% {
+    width: 62%;
+  }
+
+  52%,
+  66% {
+    width: 38%;
+  }
+
+  88%,
+  100% {
+    width: 100%;
+  }
+}
+
+/*
+ * TypeScript: ett utdrag ur sidans kod på en panel som står lite vriden i rummet (CodeSample.tsx).
+ * Textens storlek följer rutans bredd, så att den längsta raden ryms.
+ */
+
+.code {
+  display: grid;
+  flex: 1;
+  min-height: 15rem;
+  place-items: center;
+  perspective: 50rem;
+}
+
+.code__panel {
+  margin: 0;
+  padding: 1.1em 1.3em 1.3em;
+  border: 1px solid var(--card-line);
+  border-radius: 1rem;
+  background: var(--background);
+  box-shadow: var(--card-drop);
+  color: var(--text-soft);
+  font:
+    500 clamp(0.5rem, 2.8cqi, 0.8rem) / 1.7 ui-monospace,
+    'SF Mono',
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  transform: rotateX(9deg) rotateY(-15deg);
+}
+
+.code__panel code {
+  font: inherit;
+}
+
+/* Filens namn, som fliken i en editor. */
+.code__file {
+  display: block;
+  margin-bottom: 0.9em;
+  color: var(--text-faint);
+}
+
+.code__keyword {
+  color: var(--accent-text);
+}
+
+.code__string {
+  color: var(--card-good);
+}
+
+.code__name {
+  color: var(--text);
+}
+
+.code__comment {
+  color: var(--text-faint);
+}
+
+/* Det som händer i rutorna när de kommer in i fönstret (data-seen, se cardMotion.ts) */
+
+/* Lagren ligger tätt ihop tills rutan har kommit in, och glider sedan isär. */
+.section__grid[data-ready] > :not([data-seen]) .layers__stack {
+  --gap: 0.3rem;
+}
+
+@media (hover: hover) {
+  .skill:hover .layers__stack {
+    --gap: 2.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Lagren fjädrar isär, det understa först, och vrider sig mjukt efter pekaren. */
+  .layers__stack {
+    transition: translate 1.1s var(--spring);
+  }
+
+  .layers__plate {
+    transition:
+      translate 1.1s var(--spring) calc(var(--level) * 70ms),
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Korten bläddrar: ett steg var 2,6:e sekund, hela varvet på fem steg. */
+  .flow__card {
+    animation: flow 13s var(--spring) calc(var(--i) * -2.6s) infinite;
+  }
+
+  /* Ramen ändrar bredd, så att sidan i den läggs om. */
+  .reflow__frame {
+    animation: reflow 11s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  /*
+   * Kartans resa ritas upp när rutan har kommit in: en sträcka i taget, och varje ort när linjen
+   * når fram till den. --i är sträckans eller ortens plats i ordningen (MiniMap.tsx).
+   */
+  .section__grid[data-ready] :is(.minimap__leg, .minimap__shade) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .section__grid[data-ready] [data-seen] :is(.minimap__leg, .minimap__shade) {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.45, 0, 0.3, 1) calc(0.6s + var(--i) * 0.8s);
+  }
+
+  .section__grid[data-ready] .minimap__stop {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  .section__grid[data-ready] .minimap__name {
+    opacity: 0;
+  }
+
+  .section__grid[data-ready] [data-seen] :is(.minimap__stop, .minimap__name) {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 0.3s ease calc(0.45s + var(--i) * 0.8s),
+      scale 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) calc(0.45s + var(--i) * 0.8s);
+  }
+}
+
+/* Mellanbreda fönster: två lika breda rutor i varje rad, och den sista över hela bredden. */
+@media (max-width: 68rem) {
+  .skill,
+  .skill--wide,
+  .skill--third {
+    grid-column: span 6;
+  }
+
+  .skill:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Smala fönster: en ruta i taget. */
+@media (max-width: 48rem) {
+  .skill,
+  .skill--wide,
+  .skill--third {
+    grid-column: 1 / -1;
+  }
+
+  .flow {
+    min-height: 13rem;
+  }
+}
