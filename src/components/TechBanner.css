@@ -1,0 +1,519 @@
+/*
+ * Teknikerna jag bygger med: en banderoll tvärs över sidan där de rullar förbi med sina loggor,
+ * och bladet med alla tekniker som glider upp underifrån när man trycker på den.
+ */
+
+.techband {
+  /* Sidans kant, samma som rutorna ovanför håller sig innanför. */
+  --edge: max(clamp(1.25rem, 5vw, 4.5rem), calc((100% - 84rem) / 2 + 4.5rem));
+
+  padding-bottom: clamp(3rem, 9vh, 5.5rem);
+}
+
+/* Rubriken över banderollen, med knappen som visar alla tekniker. */
+.techband__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 var(--edge) 1rem;
+}
+
+.techband__title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.techband__more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem 0.45rem 0.95rem;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.15s ease;
+}
+
+.techband__more:hover {
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+}
+
+.techband__more:active {
+  scale: 0.97;
+}
+
+.techband__more:focus-visible {
+  border-radius: 999px;
+}
+
+.techband__more svg,
+.techsheet__close svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.techband__more svg {
+  transition: translate 0.25s ease;
+}
+
+.techband__more:hover svg {
+  translate: 0 -2px;
+}
+
+/*
+ * En teknik: loggan i sin egen färg, eller första bokstaven i en ruta där det inte finns någon
+ * logga. Färgen kommer från techs.ts som --brand, med --brand-dark eller --brand-light för de
+ * loggor vars färg inte syns mot en mörk eller ljus sida. Utan färg får loggan textens.
+ */
+
+.techband__item,
+.techsheet__grid li {
+  --logo: light-dark(
+    var(--brand-light, var(--brand, currentColor)),
+    var(--brand-dark, var(--brand, currentColor))
+  );
+}
+
+.tech-logo {
+  flex: none;
+  /* Höjden är densamma för alla. Bredden följer loggans egen form (sätts i TechBanner.tsx). */
+  width: auto;
+  height: 1.5rem;
+  color: var(--logo, currentColor);
+  fill: currentColor;
+}
+
+.tech-logo--letter {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 28%;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Banderollen: tvärs över hela sidan, och hela går att trycka på */
+
+.techband__strip {
+  overflow: hidden;
+  padding: 1.2rem 0;
+  border-block: 1px solid var(--hairline);
+  cursor: pointer;
+  /* Raden tonar ut mot sidans kanter. */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 clamp(2rem, 8vw, 7rem),
+    #000 calc(100% - clamp(2rem, 8vw, 7rem)),
+    transparent
+  );
+}
+
+/* Raderna efter varandra. Hela följden flyttas en rads bredd åt vänster och börjar sedan om. */
+.techband__track {
+  display: flex;
+  width: max-content;
+  /* Fem sekunder per teknik, så att farten är densamma hur lång listan än är. */
+  animation: techband calc(var(--count) * 5s) linear infinite;
+}
+
+/* Rullandet stannar medan man pekar på banderollen. */
+.techband__strip:hover .techband__track {
+  animation-play-state: paused;
+}
+
+.techband__run {
+  display: flex;
+  flex: none;
+}
+
+.techband__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-right: clamp(2rem, 4vw, 3.25rem);
+  font-size: 1.05rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@keyframes techband {
+  to {
+    translate: calc(-100% / var(--copies)) 0;
+  }
+}
+
+/* Bladet: en dialog som sitter fast i fönstrets nederkant och glider upp därifrån */
+
+.techsheet {
+  position: fixed;
+  inset: auto 0 0;
+  overflow: auto;
+  /* Så brett att brickorna får plats fem i bredd på en stor skärm. */
+  width: min(100%, 72rem);
+  max-width: none;
+  max-height: min(92svh, 54rem);
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-bottom: 0;
+  border-radius: 2rem 2rem 0 0;
+  background: var(--surface);
+  box-shadow: 0 -1.5rem 4rem -1.5rem color-mix(in srgb, var(--shadow) 70%, transparent);
+  color: var(--text);
+  overscroll-behavior: contain;
+  /* Stängt: nedanför fönstret. Vägen ner går fortare än vägen upp. */
+  translate: 0 100%;
+  transition: translate 0.38s cubic-bezier(0.5, 0, 0.75, 0.3);
+}
+
+.techsheet[data-shown] {
+  translate: 0 0;
+  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Slöjan över resten av sidan, lite suddig och nedtonad som bakom mejlmenyn. */
+.techsheet::backdrop {
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  -webkit-backdrop-filter: blur(0);
+  transition:
+    background-color 0.35s ease,
+    backdrop-filter 0.35s ease,
+    -webkit-backdrop-filter 0.35s ease;
+}
+
+.techsheet[data-shown]::backdrop {
+  background: rgb(0 0 0 / 0.32);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Sidan bakom ska inte gå att scrolla medan bladet är uppe. */
+html:has(.techsheet[open]) {
+  overflow: hidden;
+}
+
+.techsheet__inner {
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  padding-bottom: max(clamp(1.75rem, 4vw, 2.75rem), env(safe-area-inset-bottom));
+}
+
+.techsheet__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1.1rem, 2.4vw, 1.6rem);
+}
+
+.techsheet__title {
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* Rubriken får fokus när bladet öppnas, men går inte att göra något med och behöver ingen ram. */
+.techsheet__title:focus {
+  outline: none;
+}
+
+.techsheet__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.techsheet__close:hover {
+  background: color-mix(in srgb, var(--text) 15%, transparent);
+  color: var(--text);
+}
+
+.techsheet__close:focus-visible {
+  border-radius: 50%;
+}
+
+/* Raden under rubriken, som säger att brickorna går att vända. */
+.techsheet__hint {
+  margin-top: 0.45rem;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+/* Alla tekniker: en bricka var, som går att vända. */
+.techsheet__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  /* Alla rader lika höga, så höga som den med längst text behöver. */
+  grid-auto-rows: 1fr;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Brickan vänder sig i rummet, sedd på det här avståndet. */
+.techsheet__grid li {
+  display: grid;
+  perspective: 48rem;
+}
+
+/*
+ * En bricka: en knapp med två sidor som ligger rygg mot rygg. Sidorna ligger i samma ruta i
+ * knappens rutnät, så att brickan blir så hög som den högsta av dem.
+ */
+.techsheet__tile {
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transform-style: preserve-3d;
+}
+
+.techsheet__tile:focus-visible {
+  border-radius: 1.25rem;
+}
+
+/* Brickans framsida: loggan, namnet och vad tekniken används till, på en svag ton av loggans färg. */
+.techsheet__face {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 1.05rem 1.1rem;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--logo) 10%, var(--surface));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  grid-area: 1 / 1;
+}
+
+/* Baksidan: vad jag kan i tekniken, på en starkare ton av samma färg. Den ligger vänd bort tills brickan vänds. */
+.techsheet__face--back {
+  background: color-mix(in srgb, var(--logo) 19%, var(--surface));
+  transform: rotateY(180deg);
+}
+
+.techsheet__tile[aria-expanded='true'] {
+  transform: rotateY(180deg);
+}
+
+.techsheet__face .tech-logo {
+  height: 2rem;
+  margin-bottom: 0.6rem;
+}
+
+.techsheet__face .tech-logo--letter {
+  font-size: 1.05rem;
+}
+
+.techsheet__face strong {
+  /* Lämnar plats åt märket i hörnet. */
+  padding-right: 1.5rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.techsheet__face > span {
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  line-height: 1.38;
+}
+
+.techsheet__face--back strong {
+  margin-bottom: 0.3rem;
+}
+
+.techsheet__face--back > span {
+  color: var(--text);
+}
+
+/* Märket i brickans hörn: två pilar i en ring. */
+.techsheet__turn {
+  position: absolute;
+  top: 1.05rem;
+  right: 1.05rem;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  opacity: 0.55;
+  stroke: var(--text-soft);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+  transition: opacity 0.2s ease;
+}
+
+.techsheet__tile:hover .techsheet__turn,
+.techsheet__tile:focus-visible .techsheet__turn {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Brickan vänder sig som på en fjäder: lite för långt och sedan tillbaka. */
+  .techsheet__tile {
+    transition: transform 0.8s var(--turn-spring);
+  }
+
+  .techsheet {
+    --turn-spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    .techsheet {
+      --turn-spring: linear(
+        0, 0.041, 0.144, 0.281, 0.431, 0.577, 0.71, 0.824, 0.915, 0.984, 1.032, 1.063, 1.079, 1.084, 1.08, 1.072,
+        1.06, 1.048, 1.036, 1.025, 1.015, 1.007, 1.002, 0.997, 0.995, 0.993, 0.993, 0.993, 1
+      );
+    }
+  }
+
+  /* Under pekaren vrider den sig en aning, så att det syns att den går att vända. */
+  @media (hover: hover) {
+    .techsheet__tile:hover {
+      transform: rotateY(-9deg);
+    }
+
+    .techsheet__tile[aria-expanded='true']:hover {
+      transform: rotateY(171deg);
+    }
+  }
+
+  /* Brickorna på bladet kommer in en efter en medan det glider upp. */
+  .techsheet__grid li {
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 0.2s ease,
+      translate 0.2s ease;
+  }
+
+  .techsheet[data-shown] .techsheet__grid li {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.4s ease calc(0.14s + var(--i) * 35ms),
+      translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.14s + var(--i) * 35ms);
+  }
+}
+
+/* Utan rörelse står banderollen stilla, och bladet tonar fram på sin plats. */
+@media (prefers-reduced-motion: reduce) {
+  .techband__track {
+    animation: none;
+  }
+
+  .techsheet,
+  .techsheet[data-shown] {
+    opacity: 0;
+    translate: 0 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .techsheet[data-shown] {
+    opacity: 1;
+  }
+
+  .techband__more,
+  .techband__more svg {
+    transition: none;
+  }
+
+  /* Brickorna vänder sig inte, utan baksidan tonar fram på framsidans plats. */
+  .techsheet__tile,
+  .techsheet__tile[aria-expanded='true'],
+  .techsheet__face--back {
+    transform: none;
+  }
+
+  .techsheet__face {
+    transition: opacity 0.2s ease;
+  }
+
+  .techsheet__face--back,
+  .techsheet__tile[aria-expanded='true'] .techsheet__face:not(.techsheet__face--back) {
+    opacity: 0;
+  }
+
+  .techsheet__tile[aria-expanded='true'] .techsheet__face--back {
+    opacity: 1;
+  }
+}
+
+/* Smala fönster: två brickor i bredd på bladet, och lite tätare i banderollen. */
+@media (max-width: 36rem) {
+  .techband__strip {
+    padding: 1rem 0;
+  }
+
+  .techband__item {
+    font-size: 0.98rem;
+  }
+
+  .techband__title {
+    font-size: 1rem;
+  }
+
+  .techsheet {
+    border-radius: 1.6rem 1.6rem 0 0;
+  }
+
+  .techsheet__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .techsheet__tile,
+  .techsheet__tile:focus-visible {
+    border-radius: 1.1rem;
+  }
+
+  .techsheet__face {
+    padding: 0.95rem;
+  }
+
+  .techsheet__face > span {
+    font-size: 0.84rem;
+  }
+
+  .techsheet__turn {
+    top: 0.9rem;
+    right: 0.9rem;
+  }
+}
