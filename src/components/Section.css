@@ -1,0 +1,181 @@
+/*
+ * Det som sidans delar under första vyn har gemensamt: rubriken, rutnätet och rutorna i det.
+ * En del har klassen section, och sedan sin egen (Skills.css, Projects.css) för det som är dess eget.
+ */
+
+/* Hur starkt ljuset i en rutas kant lyser. Registrerad så att den kan tona in och ut. */
+@property --shine {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.section {
+  /* Kanten på det som ligger i en ruta, och rutans egen kant. */
+  --card-line: color-mix(in srgb, var(--text) 14%, transparent);
+  --card-edge: color-mix(in srgb, var(--text) 7%, transparent);
+  /* Det som ligger ovanpå en ruta: lite ljusare än rutan i mörka lägen, vitt i ljusa. Och dess skugga. */
+  --card-raised: light-dark(#fff, color-mix(in srgb, var(--surface) 86%, #fff));
+  --card-drop: 0 1.5rem 2rem -1.3rem color-mix(in srgb, var(--shadow) 62%, transparent);
+  /* Grönt för det som är godkänt, mörkare på ljus botten så att det går att läsa som liten text. */
+  --card-good: light-dark(#16692f, #30d158);
+  /* En fjäder: förbi målet och mjukt tillbaka. Den första är för webbläsare som inte kan linear(). */
+  --spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  position: relative;
+  /* Över första vyn, som ligger kvar bakom medan delarna glider upp över den. */
+  z-index: 2;
+  background: var(--background);
+  /* När headern länkar hit stannar delen en bit ner, så att headern inte ligger över dess rubrik. */
+  scroll-margin-top: 2.5rem;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .section {
+    --spring: linear(
+      0, 0.041, 0.144, 0.281, 0.431, 0.577, 0.71, 0.824, 0.915, 0.984, 1.032, 1.063, 1.079, 1.084, 1.08, 1.072,
+      1.06, 1.048, 1.036, 1.025, 1.015, 1.007, 1.002, 0.997, 0.995, 0.993, 0.993, 0.993, 1
+    );
+  }
+}
+
+.section__inner {
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: clamp(4rem, 11vh, 7.5rem) clamp(1.25rem, 5vw, 4.5rem) clamp(2.75rem, 7vh, 4.5rem);
+}
+
+/* Rubriken över rutorna */
+
+.section__header {
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 5vh, 3.5rem);
+}
+
+.section__eyebrow {
+  margin-bottom: 0.9rem;
+  color: var(--accent-text);
+  font-size: clamp(1rem, 0.92rem + 0.3vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.section__title {
+  font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+/* Rubrikens slut i lägets två accentfärger, som "Toli" i första vyn. */
+.section__accent {
+  background: linear-gradient(100deg, var(--accent), var(--accent-deep));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.section__lead {
+  margin-top: 1.1rem;
+  color: var(--text-soft);
+  font-size: clamp(1.05rem, 0.94rem + 0.45vw, 1.3rem);
+  line-height: 1.45;
+  letter-spacing: 0.004em;
+}
+
+/* Rutnätet: tolv spalter, som varje ruta tar så många av som den behöver. */
+
+.section__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.3vw, 1.1rem);
+}
+
+/*
+ * En ruta. Kanten är en egen bakgrund under rutans yta, så att ett ljus kan ligga i den där
+ * pekaren är (--shine-x och --shine-y, som cardMotion.ts sätter) utan att färga ytan som texten står på.
+ */
+.card {
+  --tilt-time: 0.7s;
+
+  padding: clamp(1.4rem, 2.4vw, 2.25rem);
+  border: 1px solid transparent;
+  border-radius: 1.75rem;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    radial-gradient(
+        26rem circle at var(--shine-x, 50%) var(--shine-y, 0%),
+        color-mix(in srgb, var(--accent) var(--shine), transparent),
+        transparent 72%
+      )
+      border-box,
+    linear-gradient(var(--card-edge), var(--card-edge)) border-box,
+    var(--surface);
+  transition:
+    transform var(--tilt-time) cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s ease,
+    --shine 0.4s ease;
+}
+
+/*
+ * Pekaren är över rutan: den lutar sig undan där pekaren är, som om man tryckte på den, lyfter
+ * från arket och får ljus i kanten. --px och --py är pekarens plats, från -1 till 1 (cardMotion.ts).
+ */
+.card[data-tilting] {
+  --tilt-time: 0.2s;
+  --shine: 85%;
+
+  z-index: 1;
+  box-shadow: 0 1.9rem 3.2rem -1.9rem color-mix(in srgb, var(--shadow) 60%, transparent);
+  transform: perspective(72rem) rotateX(calc(var(--py, 0) * -2.5deg)) rotateY(calc(var(--px, 0) * 2.5deg));
+}
+
+/* Vad rutan gäller, och dess rubrik. */
+.card__label {
+  margin-bottom: 0.6rem;
+  color: var(--accent-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.card__title {
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Rutorna tonar fram när de kommer in i fönstret, de i samma rad en efter en (cardMotion.ts). */
+
+.section__grid[data-ready] > * {
+  opacity: 0;
+}
+
+.section__grid[data-ready] > [data-seen] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section__grid[data-ready] > * {
+    translate: 0 1.25rem;
+    transition:
+      opacity 0.6s ease calc(var(--i, 0) * 90ms),
+      translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 90ms),
+      transform var(--tilt-time) cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.4s ease,
+      --shine 0.4s ease;
+  }
+
+  .section__grid[data-ready] > [data-seen] {
+    translate: 0 0;
+  }
+}
+
+/* Smala fönster: lite mindre rundning på rutorna. */
+@media (max-width: 48rem) {
+  .card {
+    border-radius: 1.5rem;
+  }
+}
