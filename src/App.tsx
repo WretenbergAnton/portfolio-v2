@@ -1,3 +1,4 @@
+import { Closing } from './components/Closing'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Projects } from './components/Projects'
@@ -12,6 +13,7 @@ function App() {
         <Hero />
         <Skills />
         <Projects />
+        <Closing />
       </main>
     </div>
   )

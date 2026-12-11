@@ -1,0 +1,350 @@
+/*
+ * Sidans avslutning: frågan och kontaktknappen till vänster, och visitkortet till höger.
+ * Rubriken och kortets yta står i Section.css.
+ */
+
+.closing {
+  /* Arket med sidans delar slutar här, med rundade hörn över sidfotens himmel (Footer.css). */
+  border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
+  /* När mejlmenyn stängs ligger delen kvar överst tills slöjan bakom menyn har tonat bort. */
+  transition: z-index 0s 0.25s;
+}
+
+/* Medan mejlmenyn är öppen ligger delen över headern, så att slöjan bakom menyn täcker hela sidan. */
+.closing:has(.contact__veil[data-open='true']) {
+  z-index: 15;
+  transition-delay: 0s;
+}
+
+.closing .section__inner {
+  padding-top: clamp(2.5rem, 7vh, 5rem);
+  padding-bottom: clamp(4.5rem, 12vh, 8rem);
+}
+
+.closing__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+.closing__text {
+  max-width: 38rem;
+}
+
+.closing__actions {
+  /* Över visitkortet, så att mejlmenyn och slöjan bakom den hamnar ovanpå. */
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(1.6rem, 4vh, 2.4rem);
+}
+
+/*
+ * Visitkortet. Ramen runt det ger rummet som kortet vrids i, och är lika stor som kortet så att
+ * ljuset i kanten hamnar där pekaren är.
+ */
+
+.visit {
+  justify-self: center;
+  width: min(100%, 25rem);
+  perspective: 68rem;
+}
+
+.visit__card {
+  display: block;
+  padding: 0.6rem;
+  box-shadow: 0 2.6rem 3.6rem -2.4rem color-mix(in srgb, var(--shadow) 70%, transparent);
+  font-style: normal;
+}
+
+/* Överst: en rund bricka med initialerna, och namnet med en rad om vad jag gör. */
+.visit__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'avatar name'
+    'avatar role';
+  align-items: center;
+  column-gap: 0.95rem;
+  padding: 1rem 1rem 1.15rem;
+}
+
+/* Initialerna är vita på de ljusa lägenas mörkare accentfärger, och mörka på de mörka lägenas ljusa. */
+.visit__avatar {
+  display: grid;
+  width: 3.4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: light-dark(#fff, var(--background));
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  grid-area: avatar;
+  place-items: center;
+}
+
+.visit__name {
+  align-self: end;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  grid-area: name;
+}
+
+.visit__role {
+  align-self: start;
+  color: var(--text-soft);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  grid-area: role;
+}
+
+/* Raderna: ett sätt att nå mig på varje, och hela raden går att trycka på. */
+.visit__rows {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visit__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label icon'
+    'value icon';
+  align-items: center;
+  column-gap: 1rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 1.05rem;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.15s ease;
+}
+
+.visit__row:focus-visible {
+  border-radius: 1.05rem;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.visit__row:active {
+  scale: 0.985;
+}
+
+/*
+ * Över värdet står vad raden är. När pekaren eller fokus är på raden byts det mot vad ett tryck
+ * gör, och efter ett tryck på mejlraden mot hur det gick. De två texterna ligger i samma cell.
+ */
+.visit__label {
+  display: grid;
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  grid-area: label;
+}
+
+.visit__label > * {
+  grid-area: 1 / 1;
+}
+
+/* I textens färg: accentfärgen når inte 4,5:1 mot radens yta i alla lägen när pekaren är över den. */
+.visit__do {
+  color: var(--text);
+  opacity: 0;
+}
+
+.visit__row:is(:focus-visible, [data-state='copied'], [data-state='failed']) .visit__what {
+  opacity: 0;
+}
+
+.visit__row:is(:focus-visible, [data-state='copied'], [data-state='failed']) .visit__do {
+  opacity: 1;
+}
+
+.visit__row[data-state='copied'] :is(.visit__do, .visit__icon) {
+  color: var(--card-good);
+}
+
+.visit__value {
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+  grid-area: value;
+}
+
+.visit__icon {
+  width: 1.25rem;
+  color: var(--text-soft);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  grid-area: icon;
+}
+
+@media (hover: hover) {
+  .visit__row:hover {
+    background: color-mix(in srgb, var(--text) 9%, transparent);
+  }
+
+  .visit__row:hover .visit__what {
+    opacity: 0;
+  }
+
+  .visit__row:hover .visit__do {
+    opacity: 1;
+  }
+
+  .visit__row:hover:not([data-state='copied']) .visit__icon {
+    color: var(--text);
+  }
+}
+
+/* Nederst: var jag står just nu, med en grön prick framför. */
+.visit__status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1rem 0.7rem;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.visit__status::before {
+  flex: none;
+  width: 0.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card-good);
+  content: '';
+}
+
+/* Tills kortet har kommit in i fönstret syns det inte (cardMotion.ts). */
+.closing__layout[data-ready] > .visit:not([data-seen]) .visit__card {
+  opacity: 0;
+}
+
+/* Rörelsen, för den som inte har bett om mindre rörelse. */
+@media (prefers-reduced-motion: no-preference) {
+  .visit__card {
+    transition:
+      transform 1s var(--spring),
+      opacity 0.5s ease,
+      box-shadow 0.4s ease,
+      --shine 0.4s ease;
+  }
+
+  /* Kortet kommer in underifrån. */
+  .closing__layout[data-ready] > .visit:not([data-seen]) .visit__card {
+    transform: translateY(2rem);
+  }
+
+  /* Pekaren är över kortet: det följer den, snabbare än det rör sig annars, och får ljus i kanten. */
+  .visit[data-tilting] .visit__card {
+    --shine: 85%;
+
+    transform: rotateX(calc(var(--py, 0) * -3deg)) rotateY(calc(var(--px, 0) * 3deg));
+    transition-duration: 0.35s, 0.5s, 0.4s, 0.4s;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), ease, ease, ease;
+  }
+
+  /* Texterna över värdet glider förbi varandra, och bocken efter en kopiering poppar fram. */
+  .visit__label > * {
+    transition:
+      opacity 0.2s ease,
+      translate 0.4s var(--spring);
+  }
+
+  .visit__do {
+    translate: 0 100%;
+  }
+
+  .visit__row:is(:focus-visible, [data-state='copied'], [data-state='failed']) .visit__what {
+    translate: 0 -100%;
+  }
+
+  .visit__row:is(:focus-visible, [data-state='copied'], [data-state='failed']) .visit__do {
+    translate: 0 0;
+  }
+
+  .visit__row[data-state='copied'] .visit__icon {
+    animation: visit-pop 0.45s var(--spring);
+  }
+
+  .visit__icon {
+    transition: color 0.15s ease;
+  }
+
+  /* Pricken pulserar lugnt, som en lampa som visar att något är på. */
+  .visit__status::before {
+    animation: visit-pulse 2.6s ease-out infinite;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .visit__row:hover .visit__what {
+    translate: 0 -100%;
+  }
+
+  .visit__row:hover .visit__do {
+    translate: 0 0;
+  }
+}
+
+@keyframes visit-pop {
+  from {
+    scale: 0.5;
+  }
+}
+
+@keyframes visit-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--card-good) 55%, transparent);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.45rem transparent;
+  }
+}
+
+/*
+ * Breda fönster: kortet står lite vridet mot texten och lutat bakåt, som om det låg på ett bord.
+ * Det fälls in i den ställningen när det kommer in i fönstret.
+ */
+@media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
+  .visit:not([data-tilting]) .visit__card {
+    transform: rotateY(-14deg) rotateX(6deg);
+  }
+
+  .closing__layout[data-ready] > .visit:not([data-seen]) .visit__card {
+    transform: translateY(2.5rem) rotateY(-34deg) rotateX(12deg);
+  }
+}
+
+/* Smalare fönster: kortet under texten, i linje med den. */
+@media (max-width: 59.999rem) {
+  .closing__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .visit {
+    justify-self: start;
+  }
+}
