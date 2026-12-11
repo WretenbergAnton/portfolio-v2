@@ -1,0 +1,91 @@
+/*
+ * Telefonen. Alla mått inuti är i cqw, alltså procent av telefonens bredd, så att den går att
+ * skala fritt genom att bara ändra bredden. Under inzoomningen ger scrollZoom.ts den en ny bredd
+ * och flyttar den från sitt viloläge; måtten här måste stämma med talen överst i den filen.
+ */
+
+.phone {
+  container-type: inline-size;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--zoomed-width, 100%);
+  aspect-ratio: 9 / 19.5;
+  translate: var(--zoomed-x, 0px) var(--zoomed-y, 0px);
+  /* Inzoomad täcker telefonen hela vyn. Det som finns inne i den ska gå att markera och klicka på. */
+  pointer-events: none;
+}
+
+.phone__body {
+  position: absolute;
+  inset: 0;
+  border-radius: 16.5cqw;
+  box-shadow:
+    0 4rem 6rem -2.5rem var(--shadow),
+    0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--shadow) 78%, transparent);
+}
+
+/* Knapparna på sidorna: volym till vänster, lås till höger. */
+.phone__body::before,
+.phone__body::after {
+  content: '';
+  position: absolute;
+  width: 1cqw;
+  background: #48484a;
+}
+
+.phone__body::before {
+  left: -0.9cqw;
+  top: 44cqw;
+  height: 15cqw;
+  border-radius: 0.8cqw 0 0 0.8cqw;
+  box-shadow: 0 19cqw 0 #48484a;
+}
+
+.phone__body::after {
+  right: -0.9cqw;
+  top: 56cqw;
+  height: 24cqw;
+  border-radius: 0 0.8cqw 0.8cqw 0;
+}
+
+/*
+ * Ramen i titan: ljusare i hörnen där ljuset tar, så att den syns också mot en mörk sida.
+ * Masken tar bort allt innanför ramen, så att skärmen blir ett hål.
+ */
+.phone__frame {
+  position: absolute;
+  inset: 0;
+  padding: 3.2cqw;
+  border-radius: 16.5cqw;
+  background: linear-gradient(145deg, #a3a3a8 0%, #55555a 16%, #2c2c2e 50%, #55555a 84%, #8e8e93 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Skärmens plats, med den svarta kanten runt om. */
+.phone__screen {
+  position: absolute;
+  inset: 3.2cqw;
+  border-radius: 13.4cqw;
+  box-shadow: 0 0 0 1.5cqw #000;
+}
+
+/* Kameraön. Den tonar bort i slutet av inzoomningen, så att den inte sticker ner i den färdiga vyn. */
+.phone__island {
+  position: absolute;
+  top: 6.6cqw;
+  left: 50%;
+  width: 29cqw;
+  height: 8.4cqw;
+  border-radius: 5cqw;
+  background: #000;
+  opacity: clamp(0, calc((1 - var(--zoom, 0)) / 0.2), 1);
+  translate: -50% 0;
+}
