@@ -17,6 +17,13 @@
    */
   --zoom-distance: 456svh;
 
+  /*
+   * Hur mycket lägre än 900 px fönstret är. Luften i första vyn krymper med det, så att fakta om
+   * Toli ryms utan att man scrollar också i låga fönster, som en surfplatta på tvären. I fönster
+   * från 900 px och uppåt är den noll, och luften är den som står här nedanför.
+   */
+  --short: max(0px, 900px - 100svh);
+
   position: relative;
   min-height: calc(100svh + var(--zoom-distance));
 }
@@ -31,7 +38,7 @@
   max-width: 84rem;
   margin: 0 auto;
   /* Överkanten lämnar plats åt headern som svävar ovanför. */
-  padding: 6rem clamp(1.25rem, 5vw, 4.5rem) clamp(2.5rem, 7vh, 4.5rem);
+  padding: max(5.25rem, 6rem - var(--short) * 0.09) clamp(1.25rem, 5vw, 4.5rem) clamp(2.5rem, 7vh, 4.5rem);
 }
 
 .hero__content {
@@ -99,7 +106,7 @@ h1 {
 
 .lead {
   max-width: 33rem;
-  margin-top: 1.75rem;
+  margin-top: max(1.1rem, 1.75rem - var(--short) * 0.08);
   color: var(--text-soft);
   font-size: clamp(1.05rem, 0.94rem + 0.45vw, 1.3rem);
   line-height: 1.45;
@@ -114,7 +121,7 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.25rem;
-  margin-top: 2rem;
+  margin-top: max(1.3rem, 2rem - var(--short) * 0.08);
 }
 
 .button {
@@ -151,7 +158,7 @@ h1 {
 /* Fakta om Toli, under en egen rubrik så att det syns vad de handlar om. */
 .facts {
   max-width: 34rem;
-  margin-top: 2.75rem;
+  margin-top: max(1.6rem, 2.75rem - var(--short) * 0.12);
 }
 
 .facts__title {
@@ -164,7 +171,8 @@ h1 {
 .facts__list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content;
-  gap: 1rem 2.25rem;
+  /* Spalterna står tätare i smalare fönster, så att den mellersta inte bryts i onödan. */
+  gap: 1rem clamp(1.25rem, 3.5vw - 0.9rem, 2.25rem);
   padding-top: 1.1rem;
   border-top: 1px solid var(--hairline);
 }
@@ -284,7 +292,7 @@ h1 {
 
   .hero__content {
     min-height: 0;
-    padding-top: 7rem;
+    padding-top: max(5.5rem, 7rem - var(--short) * 0.15);
     padding-bottom: 1rem;
   }
 
