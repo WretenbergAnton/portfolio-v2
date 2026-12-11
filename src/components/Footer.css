@@ -60,11 +60,15 @@
   outline-color: var(--sky-accent);
 }
 
-/* Rymden under raden: tacket, och jorden som går upp under det. */
+/*
+ * Rymden under raden: tacket, och jorden som går upp under det. Jorden klipps vid rymdens
+ * nederkant medan den går upp.
+ */
 .footer__space {
   display: grid;
   justify-items: center;
   padding-top: clamp(2.5rem, 9vh, 5.5rem);
+  clip-path: inset(0);
 }
 
 /* Tacket tonar fram när jorden har börjat gå upp. */

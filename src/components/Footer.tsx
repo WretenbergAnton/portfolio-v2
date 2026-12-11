@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
 import { NAME, SOURCE_HREF } from '../contact'
+import { Encore } from './Encore'
 import './Footer.css'
 
 // Horisonten ritas med kartdata som hämtas för sig, så att den inte tynger resten av sidan.
@@ -8,13 +9,13 @@ const Horizon = lazy(() => import('./Horizon'))
 /** Året i sidfoten: det år sidan visas. */
 const YEAR = new Date().getFullYear()
 
-/** Jorden har gått upp helt när så här stor del av sidfoten har kommit in i fönstret. */
+/** Jorden har gått upp helt när så här stor del av rymden i sidfoten har kommit in i fönstret. */
 const RISEN_AT = 0.9
 
 /**
- * Säger till sidfoten hur långt den har kommit in i fönstret, som --rise från 0 till 1 (Footer.css
- * låter jorden gå upp efter det). Sidfoten är det sista på sidan, så längst ner är den helt inne.
- * Den som har bett om mindre rörelse får jorden uppgången från början.
+ * Säger till sidfoten hur långt dess rymd har kommit in i fönstret, som --rise från 0 till 1
+ * (Footer.css låter jorden gå upp efter det). Extranumret under jorden räknas inte med, så jorden
+ * har gått upp innan det syns. Den som har bett om mindre rörelse får jorden uppgången från början.
  */
 function useRise() {
   const footerRef = useRef<HTMLElement>(null)
@@ -27,7 +28,8 @@ function useRise() {
     const apply = () => {
       frame = 0
       const shown = window.innerHeight - footer.getBoundingClientRect().top
-      const rise = Math.min(Math.max(shown / (footer.offsetHeight * RISEN_AT), 0), 1)
+      const space = footer.offsetHeight - (footer.querySelector<HTMLElement>('.encore')?.offsetHeight ?? 0)
+      const rise = Math.min(Math.max(shown / (space * RISEN_AT), 0), 1)
       footer.style.setProperty('--rise', rise.toFixed(4))
     }
     const schedule = () => {
@@ -51,7 +53,8 @@ function useRise() {
 /**
  * Sidfoten: sidan slutar där den började, i rymden. Överst står vems sidan är, vad den är byggd i,
  * en länk till dess kod och en väg upp till toppen. Under det går jorden upp vid horisonten medan
- * man scrollar de sista stegen (Horizon.tsx), med ett tack ovanför.
+ * man scrollar de sista stegen (Horizon.tsx), med ett tack ovanför. Allra sist kommer ett
+ * extranummer (Encore.tsx).
  */
 export function Footer() {
   const footerRef = useRise()
@@ -80,6 +83,8 @@ export function Footer() {
           <Horizon />
         </Suspense>
       </div>
+
+      <Encore />
     </footer>
   )
 }
