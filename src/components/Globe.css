@@ -1,0 +1,64 @@
+/*
+ * Jordgloben. Den ligger i himlen bakom telefonen, som är lika stor som fönstret, och får sin
+ * plats och storlek från inzoomningen (scrollZoom.ts).
+ */
+
+/* Den ritade globen. */
+.globe--drawn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Kartan tonar in över stjärnhimlen när den är färdigritad. */
+.globe--map {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.globe--ready {
+  opacity: 1;
+}
+
+.globe__map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Pricken som reser längs rutten: vit med en ring i resans färg, så att den syns i alla ljuslägen. */
+.globe__dot {
+  width: var(--dot-size, 8px);
+  height: var(--dot-size, 8px);
+  border: calc(var(--dot-size, 8px) * 0.14) solid var(--globe-route);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 calc(var(--dot-size, 8px) * 0.45) color-mix(in srgb, var(--globe-route) 30%, transparent),
+    0 0 calc(var(--dot-size, 8px) * 0.8) color-mix(in srgb, var(--globe-route) 60%, transparent);
+}
+
+/*
+ * Mapbox logga och källhänvisning ska synas, så de står i skärmens nedre hörn. När skärmen fyller
+ * hela vyn står de en bit upp från nederkanten: arket med det jag kan skjuter in över den med sin
+ * rundning när man scrollar vidare, och skulle annars täcka dem.
+ */
+.globe--map :is(.mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right) {
+  bottom: max(var(--corner-bottom, 0px), calc(var(--sheet-radius) + 0.55rem));
+}
+
+.globe--map .mapboxgl-ctrl-bottom-left {
+  left: var(--corner-left, 0px);
+}
+
+.globe--map .mapboxgl-ctrl-bottom-right {
+  right: var(--corner-right, 0px);
+}
+
+.globe--map .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl,
+.globe--map .mapboxgl-ctrl-bottom-right .mapboxgl-ctrl {
+  margin: 0;
+}
