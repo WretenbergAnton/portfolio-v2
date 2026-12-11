@@ -1,0 +1,337 @@
+/*
+ * Extranumret under jorden i sidfoten (Encore.tsx): en mörk remsa, listen i rullkartans nederkant
+ * och scenen med snöret och apan. Remsan är mörk i båda lägena, som rymden ovanför.
+ */
+
+.encore {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  background: linear-gradient(#020a15, #01060d);
+}
+
+/*
+ * Listen: en smal metallstång över hela bredden, i jordbildens nederkant. När sidan har åkt ner i
+ * extranumret är det den som ligger vid fönstrets nederkant.
+ */
+.encore__rail {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0.45rem;
+  background: linear-gradient(#6a727e, #343a44 55%, #1d2128);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 0.4rem 0.9rem rgb(0 0 0 / 0.55);
+}
+
+/*
+ * Scenen är ritad 320 bred och krymper på smala skärmar. Apan hoppar in snett underifrån, utanför
+ * scenens egen ruta, och dammet i dunsen slår upp ovanför listen, så det som sticker ut får synas.
+ * Sidfoten klipper det som hamnar utanför den.
+ */
+.encore__scene {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: clamp(15rem, 11rem + 10vw, 18.75rem);
+  height: auto;
+  overflow: visible;
+}
+
+/* En punkt en bit ovanför remsans nederkant: när den kommer in i fönstret hoppar apan (Encore.tsx). */
+.encore__cue {
+  position: absolute;
+  bottom: 14%;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/*
+ * Teckningen. Färgerna är apans egna och byts inte med läget.
+ */
+.encore__scene {
+  --mk-edge: #2b190e;
+  --mk-fur: #9b6238;
+  --mk-cream: #f6d8ae;
+  --mk-ink: #4a2b18;
+}
+
+.mk-edge {
+  stroke: var(--mk-edge);
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+}
+
+.mk-fur {
+  fill: var(--mk-fur);
+}
+
+.mk-cream {
+  fill: var(--mk-cream);
+}
+
+/* En kontur som ritas en gång till, ovanpå det ljusa som går ända ut till kanten. */
+.mk-outline {
+  fill: none;
+}
+
+/* Handen och foten på kroppens bortre sida, när apan ses från sidan, är lite mörkare. */
+.mk-far .mk-cream {
+  fill: #dcb88c;
+}
+
+/* Skuggor och ljus på pälsen, och skuggan längst ner på det ljusa. */
+.mk-shade {
+  fill: #5d3519;
+  opacity: 0.32;
+}
+
+.mk-light {
+  fill: #d79a63;
+  opacity: 0.38;
+}
+
+.mk-cream-shade {
+  fill: #dfae79;
+  opacity: 0.6;
+}
+
+.mk-ear {
+  fill: #efb596;
+}
+
+.mk-crease {
+  fill: none;
+  stroke: #c98a6c;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.mk-blush {
+  fill: #f0806f;
+  opacity: 0.42;
+}
+
+.mk-eye {
+  fill: #fff;
+  stroke: var(--mk-edge);
+  stroke-width: 1.3;
+}
+
+.mk-pupil {
+  fill: #2a160b;
+}
+
+.mk-glint {
+  fill: #fff;
+}
+
+/* Tecknade linjer: ögonbryn, leende, fingrar och tår. */
+.mk-line {
+  fill: none;
+  stroke: var(--mk-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mk-line--thin {
+  stroke-width: 1.5;
+}
+
+.mk-nose {
+  fill: #4f2f1d;
+}
+
+.mk-nose-light {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.mk-mouth {
+  fill: #6d2424;
+  stroke: var(--mk-ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.mk-tongue {
+  fill: #f0847c;
+}
+
+.mk-freckle {
+  fill: #c9976a;
+}
+
+.mk-tuft {
+  fill: none;
+  stroke: #6f4222;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Armar, ben och svans: samma linje tre gånger, som mörk kant, päls och en ljus strimma. */
+.mk-hose {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mk-hose--edge {
+  stroke: var(--mk-edge);
+}
+
+.mk-hose--fur {
+  stroke: var(--mk-fur);
+}
+
+.mk-hose--light {
+  stroke: #c58a56;
+  opacity: 0.4;
+}
+
+/* Armen och benet på kroppens bortre sida, när apan ses från sidan. */
+.mk-hose--fur.mk-hose--far {
+  stroke: #7f4f2c;
+}
+
+.mk-hose--light.mk-hose--far {
+  opacity: 0;
+}
+
+.mk-hose--arm.mk-hose--edge {
+  stroke-width: 18.6;
+}
+
+.mk-hose--arm.mk-hose--fur {
+  stroke-width: 14;
+}
+
+.mk-hose--arm.mk-hose--light {
+  stroke-width: 4;
+}
+
+.mk-hose--leg.mk-hose--edge {
+  stroke-width: 20.6;
+}
+
+.mk-hose--leg.mk-hose--fur {
+  stroke-width: 16;
+}
+
+.mk-hose--leg.mk-hose--light {
+  stroke-width: 4.5;
+}
+
+.mk-hose--tail.mk-hose--edge {
+  stroke-width: 12.6;
+}
+
+.mk-hose--tail.mk-hose--fur {
+  stroke-width: 8;
+}
+
+.mk-hose--tail.mk-hose--light {
+  stroke-width: 2.2;
+}
+
+.mk-finger {
+  fill: none;
+  stroke: var(--mk-cream);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+
+.mk-finger--edge {
+  stroke: var(--mk-edge);
+  stroke-width: 8.4;
+}
+
+/* Snöret: ett ljust rep med mörkare slag, fäst i en ögla på listen. */
+.mk-cord {
+  fill: none;
+  stroke: #dccaa2;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.mk-cord--edge {
+  stroke: #000;
+  stroke-width: 5;
+  opacity: 0.45;
+}
+
+.mk-cord--twist {
+  stroke: #a58d5f;
+  stroke-dasharray: 1.6 3.6;
+  stroke-linecap: butt;
+  opacity: 0.75;
+}
+
+.mk-eyelet {
+  fill: #8c95a1;
+  stroke: #14171c;
+  stroke-width: 1.4;
+}
+
+.mk-eyelet-hole {
+  fill: #14171c;
+}
+
+/* Ringen: trä, med en ljus kant upptill. */
+.mk-ring {
+  fill: none;
+  stroke: #c9924f;
+  stroke-width: 5;
+}
+
+.mk-ring--edge {
+  stroke: var(--mk-edge);
+  stroke-width: 8.6;
+}
+
+.mk-ring-light {
+  fill: none;
+  stroke: #f0c88c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.mk-knot {
+  fill: #dccaa2;
+  stroke: var(--mk-edge);
+  stroke-width: 1.6;
+}
+
+/* Dunsen: damm som slår upp från listen när den slår i fönstrets nederkant. */
+.mk-dust {
+  fill: #c9d2de;
+}
+
+/* Volten: fartstreck runt kroppen, och gula stjärnor som snurrar runt huvudet efteråt. */
+.mk-whoosh {
+  fill: none;
+  stroke: #dfe8f5;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.mk-whoosh--thin {
+  stroke-width: 1.6;
+}
+
+.mk-star {
+  fill: #ffd76a;
+  stroke: #b07d12;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
