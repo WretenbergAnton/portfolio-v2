@@ -1,8 +1,17 @@
-import { level, order, tilt, useReveal } from './cardMotion'
-import { FEATURED, PROJECTS, SCREEN_SIZE } from './projectList'
-import type { ProjectLink } from './projectList'
+import { useState } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
+import { level, tilt, useReveal } from './cardMotion'
+import { PICTURE_SIZE, PROJECTS, SCREEN_SIZE, hasDetail } from './projectList'
+import type { DetailedProject, Project, ProjectLink } from './projectList'
+import { useStack } from './projectStack'
+import { Sheet } from './Sheet'
+import { useSheet } from './useSheet'
+import type { SheetState } from './useSheet'
 import './Section.css'
 import './Projects.css'
+
+/** Var i högen en ruta ligger, räknat underifrån (Projects.css). */
+const place = (index: number) => ({ '--n': index }) as CSSProperties
 
 /** En länk ut från sidan. Den öppnas i en ny flik, och pilen visar det. */
 function OutLink({ link, className }: { link: ProjectLink; className: string }) {
@@ -18,12 +27,121 @@ function OutLink({ link, className }: { link: ProjectLink; className: string }) 
 }
 
 /**
- * Fler projekt än Toli, under det jag är bra på. Det första visas stort, med tre skärmbilder som
- * står som telefoner i en solfjäder i rummet. De andra har en ruta var, med det som sticker ut
- * skrivet stort överst. Rutorna tonar fram och lutar sig mot pekaren som de ovanför (cardMotion.ts).
+ * Det som står till höger i en ruta: skärmbilderna som telefoner i en solfjäder, bladets bild på
+ * en svart scen, eller annars det som sticker ut med projektet skrivet stort.
+ */
+function Visual({ project }: { project: Project }) {
+  if (project.screens) {
+    return (
+      <div className="phones">
+        <div className="phones__stage">
+          {project.screens.map((screen) => (
+            <span key={screen.image} className="phones__phone">
+              <img src={screen.image} alt={screen.alt} {...SCREEN_SIZE} loading="lazy" decoding="async" />
+            </span>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (project.detail) {
+    const { picture } = project.detail
+    return (
+      <div className="project__stage" data-turns={picture.turns ? '' : undefined}>
+        <img src={picture.image} alt={picture.alt} {...PICTURE_SIZE} loading="lazy" decoding="async" />
+        {project.key && <p className="project__say">{project.key}</p>}
+      </div>
+    )
+  }
+
+  return (
+    <div className="project__figure" aria-hidden="true">
+      <p className="project__key">{project.key}</p>
+      {project.keyNote && <p className="project__note">{project.keyNote}</p>}
+    </div>
+  )
+}
+
+/**
+ * Bladet om ett projekt: bilden till vänster, och till höger vad projektet är, siffror ur det,
+ * vägen genom programmet och hur det är byggt.
+ */
+function ProjectSheet({ project, sheet }: { project: DetailedProject; sheet: SheetState }) {
+  const { detail } = project
+
+  return (
+    <Sheet sheet={sheet} className="detail" label={project.kind} title={project.name}>
+      <div className="detail__columns">
+        <figure className="detail__figure">
+          <div className="detail__stage" data-turns={detail.picture.turns ? '' : undefined}>
+            <img src={detail.picture.image} alt={detail.picture.alt} {...PICTURE_SIZE} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>{detail.picture.caption}</figcaption>
+        </figure>
+
+        <div className="detail__text">
+          <p className="detail__intro">{detail.intro}</p>
+
+          <dl className="detail__facts">
+            {detail.facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <h4 className="detail__heading">{detail.stepsTitle}</h4>
+          <ol className="detail__steps">
+            {detail.steps.map((step) => (
+              <li key={step.name}>
+                <strong>{step.name}</strong>
+                <span>{step.text}</span>
+              </li>
+            ))}
+          </ol>
+
+          <h4 className="detail__heading">Så är det byggt</h4>
+          <ul className="project__points">
+            {detail.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+
+          {project.stack && (
+            <ul className="project__stack" aria-label="Tekniker">
+              {project.stack.map((tech) => (
+                <li key={tech}>{tech}</li>
+              ))}
+            </ul>
+          )}
+          {detail.note && <p className="detail__note">{detail.note}</p>}
+        </div>
+      </div>
+    </Sheet>
+  )
+}
+
+/**
+ * Fler projekt än Toli, under det jag är bra på. Varje projekt är en stor ruta, med texten till
+ * vänster och något att titta på till höger. Rutorna läggs på hög när man scrollar: en ny glider
+ * upp över den förra, som krymper lite och sticker fram i överkant bakom (projectStack.ts).
+ * Ett projekt som har mer att visa går att trycka på, och då glider ett blad om det upp.
  */
 export function Projects() {
-  const gridRef = useReveal()
+  const stackRef = useReveal()
+  useStack(stackRef)
+  const sheet = useSheet()
+  // Projektet som bladet visar. Det står kvar där medan bladet glider ner.
+  const [shown, setShown] = useState(() => PROJECTS.find(hasDetail))
+
+  // Hela rutan går att trycka på. Länkar i den går dit de ska, och den som markerar text får göra det.
+  const openFrom = (event: MouseEvent<HTMLElement>, project: DetailedProject) => {
+    if ((event.target as Element).closest('a') || window.getSelection()?.toString()) return
+    setShown(project)
+    sheet.show()
+  }
 
   return (
     <section id="projekt" className="section projects" aria-labelledby="projects-title">
@@ -39,62 +157,73 @@ export function Projects() {
           </p>
         </header>
 
-        <div ref={gridRef} className="section__grid">
-          <article className="card project project--featured" style={order(0)} onPointerMove={tilt} onPointerLeave={level}>
-            <div className="project__body">
-              <p className="card__label">{FEATURED.kind}</p>
-              <h3 className="card__title project__name">{FEATURED.name}</h3>
-              <p className="project__team">{FEATURED.team}</p>
-              <p className="project__text">{FEATURED.text}</p>
-              <ul className="project__points">
-                {FEATURED.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              <OutLink link={FEATURED.link} className="project__visit" />
-            </div>
+        <div ref={stackRef} className="stack">
+          {PROJECTS.map((project, index) => {
+            const detailed = hasDetail(project) ? project : undefined
+            return (
+              <article
+                key={project.name}
+                className="card project"
+                data-opens={detailed ? '' : undefined}
+                style={place(index)}
+                onPointerMove={tilt}
+                onPointerLeave={level}
+                onClick={detailed && ((event) => openFrom(event, detailed))}
+              >
+                <div className="project__body">
+                  <p className="card__label">{project.kind}</p>
+                  <h3 className="card__title project__name">{project.name}</h3>
+                  {project.team && <p className="project__team">{project.team}</p>}
+                  <p className="project__text">{project.text}</p>
+                  {project.points && (
+                    <ul className="project__points">
+                      {project.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {project.stack && (
+                    <ul className="project__stack" aria-label="Tekniker">
+                      {project.stack.map((tech) => (
+                        <li key={tech}>{tech}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {(detailed || project.links.length > 0) && (
+                    <p className="project__actions">
+                      {/* Knappen har ingen egen hanterare: trycket på den går vidare till rutan, som öppnar bladet. */}
+                      {detailed && (
+                        <button
+                          type="button"
+                          className="project__visit project__more"
+                          aria-haspopup="dialog"
+                          aria-expanded={sheet.open && shown === detailed}
+                        >
+                          Visa detaljer
+                          <span className="visually-hidden"> om {project.name}</span>
+                          <svg viewBox="0 0 12 12" aria-hidden="true">
+                            <path d="M4.5 2.5 8 6l-3.5 3.5" />
+                          </svg>
+                        </button>
+                      )}
+                      {project.links.map((link, position) => (
+                        <OutLink
+                          key={link.href}
+                          link={link}
+                          className={!detailed && position === 0 ? 'project__visit' : 'project__link'}
+                        />
+                      ))}
+                    </p>
+                  )}
+                </div>
 
-            <div className="phones">
-              <div className="phones__stage">
-                {FEATURED.screens.map((screen) => (
-                  <span key={screen.image} className="phones__phone">
-                    <img src={screen.image} alt={screen.alt} {...SCREEN_SIZE} loading="lazy" decoding="async" />
-                  </span>
-                ))}
-              </div>
-            </div>
-          </article>
-
-          {PROJECTS.map((project, index) => (
-            <article
-              key={project.name}
-              className="card project"
-              style={order(index)}
-              onPointerMove={tilt}
-              onPointerLeave={level}
-            >
-              <p className="project__key" aria-hidden="true">
-                {project.key}
-              </p>
-              <p className="card__label">{project.kind}</p>
-              <h3 className="card__title">{project.name}</h3>
-              {project.team && <p className="project__team">{project.team}</p>}
-              <p className="project__text">{project.text}</p>
-              <ul className="project__stack" aria-label="Tekniker">
-                {project.stack.map((tech) => (
-                  <li key={tech}>{tech}</li>
-                ))}
-              </ul>
-              {project.links.length > 0 && (
-                <p className="project__links">
-                  {project.links.map((link) => (
-                    <OutLink key={link.href} link={link} className="project__link" />
-                  ))}
-                </p>
-              )}
-            </article>
-          ))}
+                <Visual project={project} />
+              </article>
+            )
+          })}
         </div>
+
+        {shown && <ProjectSheet project={shown} sheet={sheet} />}
       </div>
     </section>
   )

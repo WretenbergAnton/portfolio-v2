@@ -1,117 +1,116 @@
 /*
- * Fler projekt: ett stort överst med skärmbilder, och tre mindre i rad under.
- * Rubriken, rutnätet och rutornas utseende står i Section.css.
+ * Fler projekt: stora rutor som läggs på hög när man scrollar. Varje ruta har texten till vänster
+ * och något att titta på till höger. Ett projekt som har mer att visa går att trycka på, och då
+ * glider ett blad om det upp (Sheet.css har själva bladet).
+ * Rubriken och rutornas utseende står i Section.css, och högens uträkningar i projectStack.ts.
  */
+
+/* Luften under högen, som en längd så att projectStack.ts kan läsa av den i bildpunkter. */
+@property --stack-foot {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 
 .projects .section__inner {
   padding-top: clamp(3rem, 8vh, 5.5rem);
-  padding-bottom: clamp(4rem, 10vh, 7rem);
+  padding-bottom: clamp(3rem, 8vh, 5.5rem);
 }
 
-/* En ruta med ett projekt: tre i bredd. */
-.project {
+/*
+ * Högen. Rutorna fastnar under headern en efter en, var och en lite längre ner än den förra
+ * (--peek), så att de förras överkanter sticker fram bakom den som ligger överst.
+ */
+.stack {
+  /* Var den första rutan fastnar: under headern. */
+  --stack-top: 5.25rem;
+  --peek: 1.15rem;
+  --stack-foot: 1.25rem;
+
   display: flex;
   flex-direction: column;
-  grid-column: span 4;
+  /* Mer än luften under högen, så att nästa ruta inte syns förrän den förra har fastnat. */
+  gap: clamp(1.75rem, 6svh, 4rem);
+  /* Högen ligger kvar en stund när den sista rutan har kommit på plats. */
+  padding-bottom: clamp(1.5rem, 9svh, 5.5rem);
 }
 
-/* Det som sticker ut med projektet, stort och i lägets två accentfärger. */
-.project__key {
-  align-self: start;
-  margin-bottom: clamp(1.4rem, 3vw, 2.2rem);
-  background: linear-gradient(100deg, var(--accent), var(--accent-deep));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  font-size: clamp(2.2rem, 1.5rem + 2.2vw, 3.3rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  /* Den ligger en aning över rutans yta, och glider lite med pekaren när rutan lutar. */
-  translate: calc(var(--px, 0) * 5px) calc(var(--py, 0) * 5px);
-  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
+/*
+ * En ruta: så hög att den fyller fönstret under sin plats, men inte högre än att den ser ut som
+ * en ruta på en stor skärm. --n är dess plats i högen, och --depth hur många som ligger ovanpå
+ * den: efter det krymper den mot sin överkant, som om den låg längre bort. --cover är hur långt
+ * nästa ruta har kommit upp över den.
+ */
+.project {
+  --pad: clamp(1.4rem, 3vw, 3rem);
+  --cover: min(var(--depth, 0), 1);
 
-.project__text {
-  margin-top: 0.75rem;
-  color: var(--text-soft);
-  font-size: 0.98rem;
-  line-height: 1.5;
-}
-
-/* Teknikerna, som små brickor. */
-.project__stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 1.15rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.project__stack li {
-  padding: 0.2rem 0.62rem;
-  border: 1px solid var(--card-line);
-  border-radius: 999px;
-  color: var(--text-soft);
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-/* Länkarna ligger längst ner i rutan, så att de hamnar på samma höjd i en rad. */
-.project__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  margin-top: auto;
-  padding-top: 1.3rem;
-}
-
-.project__link,
-.project__visit {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.project__link {
-  color: var(--accent-text);
-  font-size: 0.95rem;
-}
-
-.project__link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-:is(.project__link, .project__visit) svg {
-  width: 0.72em;
-  height: 0.72em;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-  transition: translate 0.2s ease;
-}
-
-:is(.project__link, .project__visit):hover svg {
-  translate: 0.12em -0.12em;
-}
-
-/* Det stora projektet: texten till vänster och telefonerna till höger, över hela bredden. */
-.project--featured {
+  position: sticky;
+  top: var(--stick, calc(var(--stack-top) + var(--n, 0) * var(--peek)));
+  z-index: calc(var(--n, 0) + 1);
   display: grid;
-  grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3.5rem);
-  /* Telefonerna står ända ut i rutans kant. */
+  min-height: 34rem;
+  min-height: max(
+    var(--floor, 0px),
+    min(100svh - var(--stack-top) - var(--n, 0) * var(--peek) - var(--stack-foot), 46rem)
+  );
+  padding: var(--pad);
+  /* Det till höger står ända ut i rutans kant. */
   overflow: hidden;
+  /* Skuggan faller uppåt, på rutan under. */
+  box-shadow: 0 -1.6rem 2.8rem -2.1rem color-mix(in srgb, var(--shadow) 62%, transparent);
+  scale: calc(1 - var(--depth, 0) * 0.045);
+  transform-origin: 50% 0;
+  /*
+   * En ruta som är högre än fönstret har fastnat högre upp än sin plats. Den glider ner dit medan
+   * nästa lägger sig över den (--tuck), och det av den som då hamnar nedanför klipps bort.
+   */
+  translate: 0 calc(var(--tuck, 0px) * var(--cover));
+  clip-path: inset(-4rem -4rem calc((100% - 7rem) * var(--cover)) -4rem);
 }
+
+/*
+ * Rutorna tonar fram som de andra (Section.css) men glider inte upp på plats, eftersom deras
+ * läge i höjdled följer scrollandet.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .stack[data-ready] > .project,
+  .stack[data-ready] > .project[data-seen] {
+    translate: 0 calc(var(--tuck, 0px) * var(--cover));
+    transition:
+      opacity 0.6s ease,
+      transform var(--tilt-time) cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.4s ease,
+      --shine 0.4s ease;
+  }
+}
+
+/* Rutan mörknar ju djupare den ligger. */
+.project::after {
+  position: absolute;
+  z-index: 3;
+  border-radius: inherit;
+  background: #000;
+  content: '';
+  inset: -1px;
+  opacity: min(var(--depth, 0) * 0.16, 0.4);
+  pointer-events: none;
+}
+
+/* En ruta behåller sin plats i högen också medan den lutar sig mot pekaren (Section.css). */
+.stack > .project[data-tilting] {
+  z-index: calc(var(--n, 0) + 1);
+}
+
+/* En ruta som ligger helt under nästa svarar inte på pekaren i kanten som sticker fram. */
+.project[data-covered] {
+  pointer-events: none;
+}
+
+/* Texten */
 
 .project__body {
   display: flex;
@@ -123,10 +122,31 @@
   font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem);
 }
 
-.project--featured .project__text {
+.project__text {
   max-width: 34rem;
   margin-top: 1.1rem;
+  color: var(--text-soft);
   font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
+  line-height: 1.5;
+}
+
+/* Teknikerna, som små brickor. */
+.project__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project__stack li {
+  padding: 0.22rem 0.68rem;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  line-height: 1.4;
 }
 
 /* Brickan under namnet på ett projekt som jag inte har byggt ensam, med två små figurer framför. */
@@ -185,14 +205,44 @@
   content: '';
 }
 
-/* Knappen till projektets egen sida. */
-.project__visit {
+/* Knappen och länkarna under texten. Den första är en knapp, de andra länkar. */
+.project__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
   margin-top: 1.7rem;
+}
+
+.project__link,
+.project__visit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.project__link {
+  color: var(--accent-text);
+  font-size: 0.98rem;
+}
+
+.project__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.project__visit {
   padding: 0.62rem 1.15rem;
+  border: 0;
   border-radius: 999px;
   background: var(--text);
   color: var(--background);
+  font: inherit;
   font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
   transition: scale 0.2s ease;
 }
 
@@ -202,6 +252,101 @@
 
 .project__visit:focus-visible {
   border-radius: 999px;
+}
+
+:is(.project__link, .project__visit) svg {
+  width: 0.72em;
+  height: 0.72em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: translate 0.2s ease;
+}
+
+:is(.project__link, .project__visit):hover svg {
+  translate: 0.12em -0.12em;
+}
+
+/* En ruta med ett blad bakom sig går att trycka på var som helst, och knappens pil visar vägen. */
+.project[data-opens] {
+  cursor: pointer;
+}
+
+.project__more:hover svg,
+.project[data-opens]:hover .project__more svg {
+  translate: 0.2em 0;
+}
+
+/*
+ * Det till höger. Scenen och den stora siffran fyller rutans högra del ända ut i kanterna.
+ */
+
+.project__stage,
+.project__figure {
+  position: relative;
+  display: grid;
+  align-self: stretch;
+  margin: calc(var(--pad) * -1) calc(var(--pad) * -1) calc(var(--pad) * -1) 0;
+  place-items: center;
+}
+
+/* Scenen: bilden av projektet mot svart i båda lägena, som på en skärm. */
+.project__stage {
+  overflow: hidden;
+  background: #000;
+}
+
+.project__stage img {
+  display: block;
+  width: min(100%, 33rem);
+  height: auto;
+}
+
+/* Det man säger till Zero, i orbens färger, nere på scenen. */
+.project__say {
+  position: absolute;
+  bottom: clamp(1.1rem, 4.5%, 2rem);
+  left: 0;
+  width: 100%;
+  background: linear-gradient(100deg, #ff9a3d, #ff4d6a 55%, #ff4fc4);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+/* Det som sticker ut med projektet, stort och i lägets två accentfärger, på en svag ton av dem. */
+.project__figure {
+  align-content: center;
+  gap: 0.7rem;
+  padding: 2rem 1rem;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  text-align: center;
+}
+
+.project__key {
+  background: linear-gradient(100deg, var(--accent), var(--accent-deep));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-size: clamp(3rem, 1.2rem + 7.2vw, 7.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  /* Den ligger en aning över rutans yta, och glider lite med pekaren när rutan lutar. */
+  translate: calc(var(--px, 0) * 8px) calc(var(--py, 0) * 8px);
+  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.project__note {
+  color: var(--text-soft);
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
 }
 
 /*
@@ -272,47 +417,266 @@
     transition: transform 1.1s var(--spring) 0.15s;
   }
 
-  .section__grid[data-ready] > :not([data-seen]) .phones__phone:is(:nth-child(1), :nth-child(3)) {
+  .stack[data-ready] > :not([data-seen]) .phones__phone:is(:nth-child(1), :nth-child(3)) {
     transform: translateZ(-5em);
   }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .project--featured:hover .phones__phone {
+  .project:hover .phones__phone {
     transition-delay: 0s;
   }
 
-  .project--featured:hover .phones__phone:nth-child(1) {
+  .project:hover .phones__phone:nth-child(1) {
     transform: translateX(-10.3em) translateZ(-4em) rotateY(22deg);
   }
 
-  .project--featured:hover .phones__phone:nth-child(3) {
+  .project:hover .phones__phone:nth-child(3) {
     transform: translateX(10.3em) translateZ(-4em) rotateY(-22deg);
   }
 }
 
-/* Mellanbreda fönster: de mindre projekten två i bredd, med det sista över hela bredden. */
-@media (max-width: 68rem) {
-  .project {
-    grid-column: span 6;
-  }
+/*
+ * Bladet om ett projekt: bilden till vänster och texten till höger. Bilden står kvar medan texten
+ * scrollas förbi.
+ */
 
-  .project--featured,
-  .project:last-child:nth-child(even) {
-    grid-column: 1 / -1;
+.detail {
+  --sheet-width: 66rem;
+}
+
+.detail__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.detail__figure {
+  position: sticky;
+  top: clamp(1.4rem, 3vw, 2.25rem);
+}
+
+/* Bilden står på en svart scen i båda lägena, som en skärm. */
+.detail__stage {
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 1.5rem;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.detail__stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.detail__figure figcaption {
+  margin-top: 0.9rem;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.detail__intro {
+  font-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.15rem);
+  line-height: 1.5;
+}
+
+/* Siffrorna: tre i bredd, med siffran stor i accentfärgerna och vad den räknar under. */
+.detail__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.detail__facts div {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.detail__facts dd {
+  order: -1;
+  width: fit-content;
+  background: linear-gradient(100deg, var(--accent), var(--accent-deep));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.detail__facts dt {
+  color: var(--text-soft);
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
+
+.detail__heading {
+  margin: 1.9rem 0 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Stegen: en siffra i en ring framför vart och ett, och ett streck som binder ihop dem. */
+.detail__steps {
+  display: grid;
+  gap: 0.95rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.detail__steps li {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 2.65rem;
+  counter-increment: step;
+}
+
+.detail__steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--card-line);
+  border-radius: 50%;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+  content: counter(step);
+}
+
+.detail__steps li:not(:last-child)::after {
+  position: absolute;
+  top: 2.05rem;
+  bottom: -0.65rem;
+  left: calc(0.875rem - 0.5px);
+  width: 1px;
+  background: var(--card-line);
+  content: '';
+}
+
+.detail__steps strong {
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.detail__steps span {
+  color: var(--text-soft);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.detail .project__points {
+  margin-top: 0;
+}
+
+.detail .project__stack {
+  margin-top: 1.6rem;
+}
+
+.detail__note {
+  margin-top: 1.1rem;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+}
+
+/*
+ * En bild av något runt får leva lite, för den som inte har bett om mindre rörelse: den vrider sig
+ * långsamt runt sin mitt, och den stora andas. Hörnen som då sticker ut är svarta som scenen.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .project__stage[data-turns] img,
+  .detail__stage[data-turns] img {
+    animation:
+      picture-turn 150s linear infinite,
+      picture-breathe 5.5s ease-in-out infinite alternate;
   }
 }
 
-/* Smalare än så får det stora projektet en spalt, med telefonerna under texten. */
-@media (max-width: 60rem) {
-  .project--featured {
+@keyframes picture-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes picture-breathe {
+  from {
+    scale: 0.985;
+  }
+
+  to {
+    scale: 1.035;
+  }
+}
+
+/* Smalare blad: bilden över texten, och den följer inte med. */
+@media (max-width: 52rem) {
+  .detail__columns {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .detail__figure {
+    position: static;
+  }
+
+  .detail__stage {
+    max-width: 24rem;
+    margin-inline: auto;
+  }
 }
 
-/* Smala fönster: en ruta i taget. */
-@media (max-width: 48rem) {
+/* Smalare fönster: en spalt, med det att titta på under texten, där det fyller rutans nederdel. */
+@media (max-width: 60rem) {
   .project {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .project__stage,
+  .project__figure {
+    min-height: 13rem;
+    margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1);
+  }
+
+  .project__stage img {
+    width: min(100%, 22rem);
+  }
+
+  .project__figure {
+    min-height: 10rem;
+  }
+}
+
+/* Utan rörelse ligger rutorna efter varandra, utan hög. */
+@media (prefers-reduced-motion: reduce) {
+  .project {
+    position: relative;
+    top: auto;
+    box-shadow: none;
+    scale: none;
+    translate: none;
+    clip-path: none;
+  }
+
+  .project::after {
+    content: none;
   }
 }

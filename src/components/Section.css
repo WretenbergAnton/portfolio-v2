@@ -147,18 +147,21 @@
   text-wrap: balance;
 }
 
-/* Rutorna tonar fram när de kommer in i fönstret, de i samma rad en efter en (cardMotion.ts). */
+/*
+ * Rutorna tonar fram när de kommer in i fönstret, de i samma rad en efter en (cardMotion.ts).
+ * Det gäller rutnätet, och högen med projekt (Projects.css).
+ */
 
-.section__grid[data-ready] > * {
+:is(.section__grid, .stack)[data-ready] > * {
   opacity: 0;
 }
 
-.section__grid[data-ready] > [data-seen] {
+:is(.section__grid, .stack)[data-ready] > [data-seen] {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .section__grid[data-ready] > * {
+  :is(.section__grid, .stack)[data-ready] > * {
     translate: 0 1.25rem;
     transition:
       opacity 0.6s ease calc(var(--i, 0) * 90ms),
@@ -168,7 +171,7 @@
       --shine 0.4s ease;
   }
 
-  .section__grid[data-ready] > [data-seen] {
+  :is(.section__grid, .stack)[data-ready] > [data-seen] {
     translate: 0 0;
   }
 }
