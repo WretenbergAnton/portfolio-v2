@@ -344,8 +344,12 @@ h1 {
   }
 }
 
+/*
+ * Rubriken och ingressen står där från första bilden och resten tonar in runt dem. Det största
+ * textstycket räknas annars som visat först när intoningen är klar, nästan en sekund senare.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__about > *,
+  .hero__about > :not(h1, .lead),
   .hero__pin {
     animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
