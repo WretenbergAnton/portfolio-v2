@@ -1,3 +1,6 @@
+import movieHome from '../assets/projects/filmbladdraren/home.webp'
+import moviePhone from '../assets/projects/filmbladdraren/phone.webp'
+import movieStats from '../assets/projects/filmbladdraren/stats.webp'
 import gymLog from '../assets/projects/seventyfive/gym-log.webp'
 import home from '../assets/projects/seventyfive/home.webp'
 import runMap from '../assets/projects/seventyfive/run-map.webp'
@@ -5,8 +8,11 @@ import orb from '../assets/projects/zero/orb.webp'
 
 export type ProjectLink = { label: string; href: string }
 
-/** En skärmbild ur en app, som visas i en telefon. */
+/** En skärmbild ur en app eller en webbsida, som visas i en telefon eller i ett fönster. */
 export type Screen = { image: string; alt: string }
+
+/** Bilder av en webbsida: två webbläsarfönster som står bakom varandra, och sidan i en telefon framför dem. */
+export type Shots = { back: Screen; front: Screen; phone: Screen }
 
 /** Det som står på bladet som glider upp när man trycker på ett projekt. */
 export type ProjectDetail = {
@@ -30,8 +36,8 @@ export type ProjectDetail = {
 
 /**
  * Ett projekt: en stor ruta i högen, med texten till vänster och något att titta på till höger.
- * Det till höger är skärmbilderna om det finns några, annars bladets bild, annars det som
- * sticker ut med projektet (key) skrivet stort.
+ * Det till höger är skärmbilderna om det finns några, i telefoner eller i fönster, annars
+ * bladets bild, annars det som sticker ut med projektet (key) skrivet stort.
  */
 export type Project = {
   name: string
@@ -49,6 +55,8 @@ export type Project = {
   links: ProjectLink[]
   /** Tre skärmbilder, i ordningen vänster, mitten, höger. */
   screens?: Screen[]
+  /** Bilder av en webbsida, i två fönster och en telefon. */
+  shots?: Shots
   /** Det som sticker ut med projektet, som en stor siffra eller ett par ord, och vad det räknar. */
   key?: string
   keyNote?: string
@@ -67,11 +75,16 @@ const TWO_PEOPLE = 'Byggd av två personer'
 /** Skärmbildernas mått i bildpunkter, så att sidan kan lämna rätt plats åt dem innan de har laddats. */
 export const SCREEN_SIZE = { width: 780, height: 1691 }
 
+/** Måtten på bilderna av en webbsida: den i ett fönster och den i telefonen. */
+export const WINDOW_SIZE = { width: 1280, height: 800 }
+export const PHONE_SIZE = { width: 480, height: 1041 }
+
 /** Måtten på ett blads bild. */
 export const PICTURE_SIZE = { width: 840, height: 840 }
 
 /**
- * Projekten, i den ordning de läggs på hög. SeventyFives skärmbilder kommer från appens egen webbplats.
+ * Projekten, i den ordning de läggs på hög. SeventyFives skärmbilder kommer från appens egen webbplats,
+ * och Filmbläddrarens är tagna ur sidan själv.
  * Utkast – lägg till, ta bort och skriv om så att texterna stämmer med hur du har arbetat.
  */
 export const PROJECTS: Project[] = [
@@ -145,14 +158,26 @@ export const PROJECTS: Project[] = [
   {
     name: 'Filmbläddraren',
     kind: 'Webbapp med eget API',
-    key: '15 000+',
-    keyNote: 'filmer att söka bland',
     text: 'Över 15 000 filmer går att söka, filtrera och se i diagram över genrer och utgivningsår. Sidan hämtar allt ur ett GraphQL-API som jag också har byggt, med inloggning via OAuth.',
     stack: ['JavaScript', 'GraphQL', 'OAuth 2.0'],
     links: [
       { label: 'Öppna sidan', href: 'https://netflix-frontend-production.up.railway.app' },
       { label: 'Kod', href: 'https://github.com/WretenbergAnton/netflix-frontend' },
     ],
+    shots: {
+      back: {
+        image: movieStats,
+        alt: 'Filmbläddrarens statistiksida, med ett linjediagram över filmer per år och stapeldiagram över genrer',
+      },
+      front: {
+        image: movieHome,
+        alt: 'Filmbläddrarens startsida, med en utvald film överst och en rad med populära filmer',
+      },
+      phone: {
+        image: moviePhone,
+        alt: 'En film i Filmbläddraren på en telefon, med trailer, betyg, handling och skådespelare',
+      },
+    },
   },
   {
     name: 'Tipsly',

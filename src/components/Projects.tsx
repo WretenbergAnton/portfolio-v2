@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { level, tilt, useReveal } from './cardMotion'
-import { PICTURE_SIZE, PROJECTS, SCREEN_SIZE, hasDetail } from './projectList'
+import { PHONE_SIZE, PICTURE_SIZE, PROJECTS, SCREEN_SIZE, WINDOW_SIZE, hasDetail } from './projectList'
 import type { DetailedProject, Project, ProjectLink } from './projectList'
 import { useStack } from './projectStack'
 import { Sheet } from './Sheet'
@@ -27,8 +27,9 @@ function OutLink({ link, className }: { link: ProjectLink; className: string }) 
 }
 
 /**
- * Det som står till höger i en ruta: skärmbilderna som telefoner i en solfjäder, bladets bild på
- * en svart scen, eller annars det som sticker ut med projektet skrivet stort.
+ * Det som står till höger i en ruta: skärmbilderna som telefoner i en solfjäder, bilderna av en
+ * webbsida i två fönster och en telefon, bladets bild på en svart scen, eller annars det som
+ * sticker ut med projektet skrivet stort.
  */
 function Visual({ project }: { project: Project }) {
   if (project.screens) {
@@ -40,6 +41,24 @@ function Visual({ project }: { project: Project }) {
               <img src={screen.image} alt={screen.alt} {...SCREEN_SIZE} loading="lazy" decoding="async" />
             </span>
           ))}
+        </div>
+      </div>
+    )
+  }
+
+  if (project.shots) {
+    const { back, front, phone } = project.shots
+    return (
+      <div className="shots">
+        <div className="shots__stage">
+          {[back, front].map((shot) => (
+            <span key={shot.image} className="shots__window">
+              <img src={shot.image} alt={shot.alt} {...WINDOW_SIZE} loading="lazy" decoding="async" />
+            </span>
+          ))}
+          <span className="shots__phone">
+            <img src={phone.image} alt={phone.alt} {...PHONE_SIZE} loading="lazy" decoding="async" />
+          </span>
         </div>
       </div>
     )
