@@ -20,22 +20,7 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <title>Anton Wretenberg — Portfolio</title>
-    <script>
-      // Ljust eller mörkt sätts före första bilden, så att sidan inte blinkar till i fel färger:
-      // det som valdes vid förra besöket, annars enhetens inställning (se src/theme.ts).
-      {
-        let theme = null
-        try {
-          theme = localStorage.getItem('theme')
-        } catch {
-          // Lagringen är avstängd. Då gäller enhetens inställning.
-        }
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
-        }
-        document.documentElement.dataset.theme = theme
-      }
-    </script>
+    <!-- early-theme -->
   </head>
   <body>
     <div id="root"></div>
