@@ -13,10 +13,15 @@ export type Project = {
   key: string
   /** Vad jag byggde och hur, med två–tre meningar. */
   text: string
+  /** Står på en bricka under namnet när jag inte har byggt projektet ensam. */
+  team?: string
   /** Teknikerna jag använde. */
   stack: string[]
   links: ProjectLink[]
 }
+
+/** Det som står på brickan i de projekt som jag har byggt tillsammans med en annan person. */
+const TWO_PEOPLE = 'Byggd av två personer'
 
 /**
  * Projektet som visas stort, med skärmbilder. Bilderna kommer från SeventyFives egen webbplats
@@ -26,8 +31,8 @@ export type Project = {
 export const FEATURED = {
   name: 'SeventyFive',
   kind: 'App för iPhone, Apple Watch och Garmin',
-  status: 'Beta på TestFlight',
-  text: 'En träningsapp för 75-dagarsutmaningen, med löppass på karta, gymloggning och träningsplaner. Jag bygger hela kedjan: appen, klockapparna, backenden och webbplatsen.',
+  team: TWO_PEOPLE,
+  text: 'En träningsapp för 75-dagarsutmaningen, med löppass på karta, gymloggning och träningsplaner. Vi är två som har tagit fram den tillsammans: appen, klockapparna, backenden och webbplatsen.',
   points: [
     'Appen i Expo och React Native, med animationer i Reanimated',
     'Egna appar för Apple Watch i SwiftUI och för Garmin i Monkey C',
@@ -70,7 +75,8 @@ export const PROJECTS: Project[] = [
     name: 'Tipsly',
     kind: 'Webbplats i Next.js',
     key: '25 städer',
-    text: 'En katalog över lokala företag, byggd i Next.js från en designprototyp. Sök, filter och kartvy ligger i adressen, så att varje vy går att dela med en länk.',
+    team: TWO_PEOPLE,
+    text: 'En katalog över lokala företag, byggd i Next.js från en designprototyp. Vi är två som har tagit fram den tillsammans. Sök, filter och kartvy ligger i adressen, så att varje vy går att dela med en länk.',
     stack: ['Next.js', 'React', 'TypeScript', 'Leaflet'],
     links: [],
   },

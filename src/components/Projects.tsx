@@ -34,7 +34,8 @@ export function Projects() {
             Mer som jag har <span className="section__accent">byggt.</span>
           </h2>
           <p className="section__lead">
-            Toli är inte det enda. Här är några andra saker jag har byggt, i telefonen, på webben och i terminalen.
+            Toli är inte det enda. Här är några andra saker jag har byggt, själv eller tillsammans med en annan person, i
+            telefonen, på webben och i terminalen.
           </p>
         </header>
 
@@ -43,7 +44,7 @@ export function Projects() {
             <div className="project__body">
               <p className="card__label">{FEATURED.kind}</p>
               <h3 className="card__title project__name">{FEATURED.name}</h3>
-              <p className="project__status">{FEATURED.status}</p>
+              <p className="project__team">{FEATURED.team}</p>
               <p className="project__text">{FEATURED.text}</p>
               <ul className="project__points">
                 {FEATURED.points.map((point) => (
@@ -77,6 +78,7 @@ export function Projects() {
               </p>
               <p className="card__label">{project.kind}</p>
               <h3 className="card__title">{project.name}</h3>
+              {project.team && <p className="project__team">{project.team}</p>}
               <p className="project__text">{project.text}</p>
               <ul className="project__stack" aria-label="Tekniker">
                 {project.stack.map((tech) => (

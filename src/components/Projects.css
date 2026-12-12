@@ -123,13 +123,22 @@
   font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem);
 }
 
-/* Var projektet är just nu, med en grön prick framför. */
-.project__status {
+.project--featured .project__text {
+  max-width: 34rem;
+  margin-top: 1.1rem;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
+}
+
+/* Brickan under namnet på ett projekt som jag inte har byggt ensam, med två små figurer framför. */
+.project__team {
   display: inline-flex;
   align-items: center;
+  /* Inte bredare än sin text, även i en ruta där delarna annars fyller bredden. */
+  align-self: start;
+  width: fit-content;
   gap: 0.45rem;
-  margin-top: 0.9rem;
-  padding: 0.22rem 0.7rem 0.22rem 0.6rem;
+  margin-top: 0.85rem;
+  padding: 0.22rem 0.75rem 0.22rem 0.6rem;
   border: 1px solid var(--card-line);
   border-radius: 999px;
   color: var(--text-soft);
@@ -137,18 +146,15 @@
   font-weight: 500;
 }
 
-.project__status::before {
-  width: 0.45rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--card-good);
+/* Figurerna: två huvuden med axlar, ritade som en mask så att de får textens färg. */
+.project__team::before {
+  width: 1.05rem;
+  aspect-ratio: 20 / 14;
+  background: currentColor;
   content: '';
-}
-
-.project--featured .project__text {
-  max-width: 34rem;
-  margin-top: 1.1rem;
-  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem);
+  -webkit-mask: var(--two-people) center / contain no-repeat;
+  mask: var(--two-people) center / contain no-repeat;
+  --two-people: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Ccircle cx='6.5' cy='3.6' r='2.9'/%3E%3Cpath d='M1 13.4c0-3.2 2.4-5.4 5.5-5.4s5.5 2.2 5.5 5.4z'/%3E%3Ccircle cx='14.2' cy='4.4' r='2.4'/%3E%3Cpath d='M13.3 13.4c0-1.9-.6-3.5-1.7-4.7.8-.4 1.6-.6 2.6-.6 2.7 0 4.8 2 4.8 5.3z'/%3E%3C/svg%3E");
 }
 
 /* Vad jag har byggt, en rad per sak, med ett streck i accentfärgen framför. */
