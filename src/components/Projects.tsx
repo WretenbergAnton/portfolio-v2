@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { CSSProperties, MouseEvent } from 'react'
 import { level, tilt, useReveal } from './cardMotion'
-import { PHONE_SIZE, PICTURE_SIZE, PROJECTS, SCREEN_SIZE, WINDOW_SIZE, hasDetail } from './projectList'
+import { Orb } from './Orb'
+import { PHONE_SIZE, PICTURE_SIZE, PROJECTS, SCREEN_SIZE, VIEW_SIZE, WINDOW_SIZE, hasDetail } from './projectList'
 import type { DetailedProject, Project, ProjectLink } from './projectList'
 import { useStack } from './projectStack'
 import { Sheet } from './Sheet'
@@ -67,8 +68,12 @@ function Visual({ project }: { project: Project }) {
   if (project.detail) {
     const { picture } = project.detail
     return (
-      <div className="project__stage" data-turns={picture.turns ? '' : undefined}>
-        <img src={picture.image} alt={picture.alt} {...PICTURE_SIZE} loading="lazy" decoding="async" />
+      <div className="project__stage">
+        {picture.orb ? (
+          <Orb image={picture.image} alt={picture.alt} />
+        ) : (
+          <img src={picture.image} alt={picture.alt} {...PICTURE_SIZE} loading="lazy" decoding="async" />
+        )}
         {project.key && <p className="project__say">{project.key}</p>}
       </div>
     )
@@ -83,8 +88,8 @@ function Visual({ project }: { project: Project }) {
 }
 
 /**
- * Bladet om ett projekt: bilden till vänster, och till höger vad projektet är, siffror ur det,
- * vägen genom programmet och hur det är byggt.
+ * Bladet om ett projekt. Överst bilden till vänster och till höger vad projektet är, siffror ur
+ * det och vägen genom programmet. Under det bilder av vad projektet visar, och sist hur det är byggt.
  */
 function ProjectSheet({ project, sheet }: { project: DetailedProject; sheet: SheetState }) {
   const { detail } = project
@@ -93,8 +98,12 @@ function ProjectSheet({ project, sheet }: { project: DetailedProject; sheet: She
     <Sheet sheet={sheet} className="detail" label={project.kind} title={project.name}>
       <div className="detail__columns">
         <figure className="detail__figure">
-          <div className="detail__stage" data-turns={detail.picture.turns ? '' : undefined}>
-            <img src={detail.picture.image} alt={detail.picture.alt} {...PICTURE_SIZE} loading="lazy" decoding="async" />
+          <div className="detail__stage">
+            {detail.picture.orb ? (
+              <Orb image={detail.picture.image} alt={detail.picture.alt} states />
+            ) : (
+              <img src={detail.picture.image} alt={detail.picture.alt} {...PICTURE_SIZE} loading="lazy" decoding="async" />
+            )}
           </div>
           <figcaption>{detail.picture.caption}</figcaption>
         </figure>
@@ -120,24 +129,47 @@ function ProjectSheet({ project, sheet }: { project: DetailedProject; sheet: She
               </li>
             ))}
           </ol>
-
-          <h4 className="detail__heading">Så är det byggt</h4>
-          <ul className="project__points">
-            {detail.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-
-          {project.stack && (
-            <ul className="project__stack" aria-label="Tekniker">
-              {project.stack.map((tech) => (
-                <li key={tech}>{tech}</li>
-              ))}
-            </ul>
-          )}
-          {detail.note && <p className="detail__note">{detail.note}</p>}
         </div>
       </div>
+
+      {detail.views && (
+        <section className="detail__section">
+          <h4 className="detail__heading">{detail.views.title}</h4>
+          <p className="detail__lead">{detail.views.lead}</p>
+          <div className="detail__views">
+            {detail.views.shots.map((view) => (
+              <figure key={view.image} className="detail__view">
+                <img src={view.image} alt={view.alt} {...VIEW_SIZE} loading="lazy" decoding="async" />
+                <figcaption>
+                  <strong>{view.name}</strong>
+                  <span>{view.caption}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="detail__section">
+        <h4 className="detail__heading">Så är det byggt</h4>
+        <ul className="detail__build">
+          {detail.build.map((part) => (
+            <li key={part.name}>
+              <strong>{part.name}</strong>
+              <span>{part.text}</span>
+            </li>
+          ))}
+        </ul>
+
+        {project.stack && (
+          <ul className="project__stack" aria-label="Tekniker">
+            {project.stack.map((tech) => (
+              <li key={tech}>{tech}</li>
+            ))}
+          </ul>
+        )}
+        {detail.note && <p className="detail__note">{detail.note}</p>}
+      </section>
     </Sheet>
   )
 }
