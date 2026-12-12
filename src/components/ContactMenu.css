@@ -4,6 +4,33 @@
   position: relative;
 }
 
+/* Sidans knapp: fylld i textens färg, med rundade ändar. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--background);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    scale 0.15s ease;
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--text) 92%, var(--background));
+}
+
+.button:active {
+  scale: 0.97;
+}
+
 /* Knappen ligger över slöjan och förblir skarp. */
 .contact .button {
   position: relative;
