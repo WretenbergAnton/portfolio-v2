@@ -19,6 +19,10 @@ const earlyTheme = (): Plugin => ({
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), earlyTheme()],
+  server: {
+    // Det som byggs, och det testerna lämnar efter sig, ska inte ladda om sidan under utveckling.
+    watch: { ignored: ['**/dist/**', '**/dist-e2e/**', '**/test-results/**', '**/playwright-report/**'] },
+  },
   build: {
     // Två sidor: startsidan, och sidan om mig som ligger på /om/.
     rolldownOptions: { input: ['index.html', 'om/index.html'] },
