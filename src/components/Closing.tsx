@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import avatar from '../assets/portrait/anton-small.webp'
 import { EMAIL, GITHUB, NAME, ROLE } from '../contact'
 import { level, tilt, useReveal } from './cardMotion'
 import { ContactMenu } from './ContactMenu'
@@ -36,11 +37,6 @@ const copyIcon = icon(
 )
 const checkIcon = icon(<path d="m5.5 12.5 4.5 4.5 8.5-9.5" />)
 const newTabIcon = icon(<path d="M8 7h9v9M17 7 7 17" />)
-
-/** Namnets första bokstäver, som står i den runda brickan på visitkortet. */
-const initials = NAME.split(' ')
-  .map((part) => part[0])
-  .join('')
 
 /**
  * Sidans avslutning: en fråga, knappen som öppnar mejlmenyn och ett visitkort med sätten att nå
@@ -83,9 +79,7 @@ export function Closing() {
           <div className="visit" onPointerMove={tilt} onPointerLeave={level}>
             <address className="card visit__card">
               <div className="visit__head">
-                <span className="visit__avatar" aria-hidden="true">
-                  {initials}
-                </span>
+                <img className="visit__avatar" src={avatar} alt="" width={184} height={184} loading="lazy" decoding="async" />
                 <p className="visit__name">{NAME}</p>
                 <p className="visit__role">{ROLE}</p>
               </div>
