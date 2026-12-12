@@ -1,0 +1,84 @@
+/*
+ * Zeros orb: en kvadratisk yta med bilden av orben, och över den en canvas där orben ritas levande.
+ * Canvasen tonar fram när den första bilden är ritad (data-live), så att bytet inte syns.
+ */
+
+.orb {
+  position: relative;
+  width: 100%;
+}
+
+.orb__frame {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.orb__frame img,
+.orb__frame canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.orb__frame canvas {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.orb[data-live] canvas {
+  opacity: 1;
+}
+
+/* Lägena: en rad knappar nere på scenen. Den valda är vit. */
+.orb__states {
+  position: absolute;
+  bottom: clamp(0.7rem, 4%, 1.1rem);
+  left: 50%;
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(20 20 22 / 0.72);
+  backdrop-filter: blur(12px);
+  translate: -50% 0;
+}
+
+.orb__states button {
+  padding: 0.38rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgb(255 255 255 / 0.72);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.orb__states button:hover {
+  color: #fff;
+}
+
+.orb__states button[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+
+.orb__states button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 24rem) {
+  .orb__states button {
+    padding-inline: 0.6rem;
+    font-size: 0.78rem;
+  }
+}
