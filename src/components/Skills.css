@@ -666,7 +666,11 @@
   border: 1px solid var(--card-line);
   border-radius: 0.85rem;
   background: var(--card-raised);
-  color: var(--text-faint);
+  /*
+   * Stegens yta är ljusare än rutans i mörkt läge, så de dämpade textfärgerna räcker inte till
+   * mot den. Texten blandas i stället fram ur textfärgen och ytan, och klarar 4,5:1 i båda lägena.
+   */
+  color: color-mix(in srgb, var(--text) 62%, var(--card-raised));
   font-size: 0.88rem;
   transition:
     transform 0.7s var(--spring),
@@ -718,7 +722,7 @@
 }
 
 .pipeline__steps li[data-state='passed'] {
-  color: var(--text-soft);
+  color: color-mix(in srgb, var(--text) 78%, var(--card-raised));
 }
 
 /* Märket framför steget: en tom ring, en ring som snurrar eller en grön bock. */

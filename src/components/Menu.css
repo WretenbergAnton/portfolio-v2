@@ -63,7 +63,8 @@
 .menu__title {
   overflow: hidden;
   padding: 0.7rem 1.15rem;
-  color: var(--text-faint);
+  /* Den svagaste textfärgen når inte 4,5:1 mot menyns glas i mörkt läge. */
+  color: var(--text-soft);
   font-size: 0.85rem;
   text-align: center;
   text-overflow: ellipsis;
