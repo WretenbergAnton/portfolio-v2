@@ -9,7 +9,7 @@ import './App.css'
 function App() {
   return (
     <div id="top" className="shell">
-      <Header />
+      <Header page="home" />
       <main>
         <Hero />
         <Skills />

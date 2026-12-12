@@ -1,23 +1,62 @@
+/*
+ * Headern: en platta av frostat glas som svävar mitt i överkanten (Header.tsx). Bilden längst till
+ * vänster och knappen längst till höger är runda som plattans ändar och ligger lika långt från
+ * dess kant runt om.
+ */
+
 .header {
+  /* Luften mellan plattans kant och det som ligger i den. */
+  --inset: 0.4rem;
+  /* Höjden på det som ligger i plattan: bilden, länkarna, verktygen och knappen. */
+  --row: 2.25rem;
+
   position: fixed;
-  top: max(1rem, env(safe-area-inset-top));
+  top: max(0.9rem, env(safe-area-inset-top));
   left: 50%;
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.55rem 1.3rem 0.55rem 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  gap: 0.5rem;
+  padding: var(--inset);
   border-radius: 999px;
-  background: color-mix(in srgb, color-mix(in srgb, var(--background), #fff var(--lift)) 62%, transparent);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: color-mix(in srgb, color-mix(in srgb, var(--background), #fff var(--lift)) 64%, transparent);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  /* Två skuggor: en tät nära plattan och en vid längre ner, så att den ser ut att sväva. */
+  box-shadow:
+    0 0.3rem 0.9rem -0.5rem color-mix(in srgb, var(--shadow) 45%, transparent),
+    0 1.6rem 2.6rem -1.7rem color-mix(in srgb, var(--shadow) 80%, transparent);
   font-size: 0.95rem;
   white-space: nowrap;
   translate: -50% 0;
   transition:
     opacity 0.35s ease,
     translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Glasets kant: en tunn linje som är ljusast upptill i mörkt läge, där ljuset träffar den, och
+ * mörkast nedtill i ljust. Linjen är en ring som maskas fram ur en toning, så att glaset innanför
+ * förblir genomskinligt.
+ */
+.header::before {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.3)),
+    light-dark(rgb(0 0 0 / 0.17), rgb(255 255 255 / 0.08))
+  );
+  content: '';
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
 /* Dold: uppglidd ur bild. Den som tabbar till något i headern får ner den igen. */
@@ -30,7 +69,29 @@
   text-decoration: none;
 }
 
-/* Namnet, med en rad under om vad jag gör. */
+/* Allt som går att nå med tangentbordet här är runt, så fokusramen är det också. */
+.header :focus-visible {
+  border-radius: 999px;
+}
+
+/* Bilden på mig och namnet, med en rad under om vad jag gör. Leder till startsidan. */
+.header__home {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-right: 0.6rem;
+}
+
+/* Bilden har en tunn ring i sidans två accentfärger: bakgrunden som syns i luften runt den. */
+.header__avatar {
+  width: var(--row);
+  height: var(--row);
+  padding: 1.5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  object-fit: cover;
+}
+
 .header__name {
   display: grid;
   font-weight: 600;
@@ -46,78 +107,144 @@
   letter-spacing: 0;
 }
 
-.header__divider {
-  width: 1px;
-  height: 1.5rem;
-  background: color-mix(in srgb, var(--text) 20%, transparent);
+/* Länkarna till startsidans delar och till sidan om mig. */
+.header__nav {
+  position: relative;
+  display: flex;
 }
 
 .header__link {
+  position: relative;
+  display: grid;
+  height: var(--row);
+  padding: 0 0.85rem;
   color: var(--text-soft);
-  transition:
-    color 0.15s ease,
-    background-color 0.25s ease;
+  place-items: center;
+  transition: color 0.2s ease;
 }
 
-.header__link:hover {
-  color: var(--text);
-}
-
-/*
- * Länkarna till sidans delar: var och en en liten platta, och den till delen man är i är fylld.
- * Plattorna har luft runt texten, så raden är indragen lika mycket för att texten ska stå i linje.
- */
-.header__nav {
-  display: flex;
-  gap: 0.1rem;
-  margin: 0 -0.4rem;
-}
-
-.header__nav .header__link,
-.header__nav .header__link:focus-visible {
-  padding: 0.4rem 0.75rem;
-  border-radius: 999px;
-}
-
+.header__link:hover,
 .header__link[aria-current] {
-  background: color-mix(in srgb, var(--text) 10%, transparent);
   color: var(--text);
 }
 
 /*
- * Smalare fönster: det som ryms minst väl tas bort i tur och ordning. Först länken till GitHub,
- * som också står i avslutningen, sedan länkarna till de delar som kommer först på sidan.
+ * Den ljusa plattan bakom länken man är i eller pekar på. Header.tsx sätter dess plats och bredd,
+ * och visar den med data-shown.
+ */
+.header__glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.header__glide[data-shown] {
+  opacity: 1;
+}
+
+/* Plattan glider från länk till länk, lite förbi målet och mjukt tillbaka. */
+@media (prefers-reduced-motion: no-preference) {
+  .header__glide {
+    transition:
+      translate 0.5s cubic-bezier(0.3, 1.25, 0.45, 1),
+      width 0.5s cubic-bezier(0.3, 1.25, 0.45, 1),
+      opacity 0.25s ease;
+  }
+}
+
+/* Verktygen: GitHub och knappen som byter mellan ljust och mörkt (ThemeSwitch.css), runda båda två. */
+.header__tools {
+  display: flex;
+}
+
+.header__tool {
+  display: grid;
+  width: var(--row);
+  height: var(--row);
+  border-radius: 50%;
+  color: var(--text-soft);
+  place-items: center;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.header__tool:hover {
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+}
+
+.header__tool svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentColor;
+}
+
+/* Knappen till kontakten: fylld i textens färg, som sidans andra knappar. */
+.header__cta {
+  display: grid;
+  height: var(--row);
+  margin-left: 0.15rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--background);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  place-items: center;
+  transition:
+    background-color 0.15s ease,
+    scale 0.15s ease;
+}
+
+.header__cta:hover {
+  background: color-mix(in srgb, var(--text) 88%, var(--background));
+}
+
+.header__cta:active {
+  scale: 0.96;
+}
+
+/*
+ * Smalare fönster: det som ryms minst väl tas bort i tur och ordning. Först länkarna till de delar
+ * som kommer först på startsidan, sedan GitHub, som också står i avslutningen. I telefonens bredd
+ * får bilden stå för namnet, som då bara läses upp.
  */
 @media (max-width: 46rem) {
-  .header__github,
-  .header__divider--github {
+  .header__link[data-link='kompetens'] {
     display: none;
   }
 }
 
-@media (max-width: 35rem) {
-  .header {
-    gap: 0.8rem;
-    padding: 0.5rem 1rem 0.5rem 1.2rem;
-  }
-
-  .header__nav .header__link:nth-child(1) {
+@media (max-width: 40rem) {
+  .header__link[data-link='projekt'] {
     display: none;
   }
 }
 
-@media (max-width: 27rem) {
-  .header__nav .header__link:nth-child(2) {
+@media (max-width: 34rem) {
+  .header__github {
     display: none;
   }
 }
 
-/* De smalaste telefonerna: lite mindre luft, så att plattan ryms inom fönstret. */
-@media (max-width: 22rem) {
-  .header {
-    gap: 0.55rem;
-    padding: 0.5rem 0.75rem 0.5rem 0.95rem;
-    font-size: 0.9rem;
+@media (max-width: 30rem) {
+  .header__home {
+    padding-right: 0;
+  }
+
+  .header__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
