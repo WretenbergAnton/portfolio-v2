@@ -1,6 +1,7 @@
 /*
  * Teknikerna jag bygger med: en banderoll tvärs över sidan där de rullar förbi med sina loggor,
- * och bladet med alla tekniker som glider upp underifrån när man trycker på den.
+ * och bladet med alla tekniker som glider upp underifrån när man trycker på den. Själva bladet
+ * står i Sheet.css. Här står brickorna på det.
  */
 
 .techband {
@@ -57,8 +58,7 @@
   border-radius: 999px;
 }
 
-.techband__more svg,
-.techsheet__close svg {
+.techband__more svg {
   width: 0.75rem;
   height: 0.75rem;
   fill: none;
@@ -66,9 +66,6 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.techband__more svg {
   transition: translate 0.25s ease;
 }
 
@@ -161,114 +158,10 @@
   }
 }
 
-/* Bladet: en dialog som sitter fast i fönstrets nederkant och glider upp därifrån */
+/* Bladet: så brett att brickorna får plats fem i bredd på en stor skärm. */
 
 .techsheet {
-  position: fixed;
-  inset: auto 0 0;
-  overflow: auto;
-  /* Så brett att brickorna får plats fem i bredd på en stor skärm. */
-  width: min(100%, 72rem);
-  max-width: none;
-  max-height: min(92svh, 54rem);
-  margin: 0 auto;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
-  border-bottom: 0;
-  border-radius: 2rem 2rem 0 0;
-  background: var(--surface);
-  box-shadow: 0 -1.5rem 4rem -1.5rem color-mix(in srgb, var(--shadow) 70%, transparent);
-  color: var(--text);
-  overscroll-behavior: contain;
-  /* Stängt: nedanför fönstret. Vägen ner går fortare än vägen upp. */
-  translate: 0 100%;
-  transition: translate 0.38s cubic-bezier(0.5, 0, 0.75, 0.3);
-}
-
-.techsheet[data-shown] {
-  translate: 0 0;
-  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Slöjan över resten av sidan, lite suddig och nedtonad som bakom mejlmenyn. */
-.techsheet::backdrop {
-  background: rgb(0 0 0 / 0);
-  backdrop-filter: blur(0);
-  -webkit-backdrop-filter: blur(0);
-  transition:
-    background-color 0.35s ease,
-    backdrop-filter 0.35s ease,
-    -webkit-backdrop-filter 0.35s ease;
-}
-
-.techsheet[data-shown]::backdrop {
-  background: rgb(0 0 0 / 0.32);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-/* Sidan bakom ska inte gå att scrolla medan bladet är uppe. */
-html:has(.techsheet[open]) {
-  overflow: hidden;
-}
-
-.techsheet__inner {
-  padding: clamp(1.4rem, 3vw, 2.25rem);
-  padding-bottom: max(clamp(1.75rem, 4vw, 2.75rem), env(safe-area-inset-bottom));
-}
-
-.techsheet__head {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: clamp(1.1rem, 2.4vw, 1.6rem);
-}
-
-.techsheet__title {
-  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-/* Rubriken får fokus när bladet öppnas, men går inte att göra något med och behöver ingen ram. */
-.techsheet__title:focus {
-  outline: none;
-}
-
-.techsheet__close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--text) 9%, transparent);
-  color: var(--text-soft);
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.techsheet__close:hover {
-  background: color-mix(in srgb, var(--text) 15%, transparent);
-  color: var(--text);
-}
-
-.techsheet__close:focus-visible {
-  border-radius: 50%;
-}
-
-/* Raden under rubriken, som säger att brickorna går att vända. */
-.techsheet__hint {
-  margin-top: 0.45rem;
-  color: var(--text-soft);
-  font-size: 0.95rem;
-  line-height: 1.35;
+  --sheet-width: 72rem;
 }
 
 /* Alla tekniker: en bricka var, som går att vända. */
@@ -433,21 +326,10 @@ html:has(.techsheet[open]) {
   }
 }
 
-/* Utan rörelse står banderollen stilla, och bladet tonar fram på sin plats. */
+/* Utan rörelse står banderollen stilla. */
 @media (prefers-reduced-motion: reduce) {
   .techband__track {
     animation: none;
-  }
-
-  .techsheet,
-  .techsheet[data-shown] {
-    opacity: 0;
-    translate: 0 0;
-    transition: opacity 0.2s ease;
-  }
-
-  .techsheet[data-shown] {
-    opacity: 1;
   }
 
   .techband__more,
@@ -488,10 +370,6 @@ html:has(.techsheet[open]) {
 
   .techband__title {
     font-size: 1rem;
-  }
-
-  .techsheet {
-    border-radius: 1.6rem 1.6rem 0 0;
   }
 
   .techsheet__grid {

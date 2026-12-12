@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent, SyntheticEvent } from 'react'
+import { useCallback, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { Sheet } from './Sheet'
 import { TECHS } from './techs'
 import type { Tech } from './techs'
+import { useSheet } from './useSheet'
 import './TechBanner.css'
 
 /**
@@ -9,10 +11,6 @@ import './TechBanner.css'
  * sedan om, så det måste finnas rader nog att fylla också ett mycket brett fönster under tiden.
  */
 const COPIES = 4
-
-/** Så länge tar det för bladet att glida ner, respektive tona bort utan rörelse (TechBanner.css). */
-const CLOSE_MILLISECONDS = 400
-const CLOSE_CALM_MILLISECONDS = 200
 
 /** Var i ordningen en teknik står på bladet, så att rutorna kan komma in en efter en. */
 const order = (index: number) => ({ '--i': index }) as CSSProperties
@@ -56,13 +54,10 @@ function TurnMark() {
  * krysset, med Escape eller med ett klick utanför.
  */
 export function TechBanner() {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const titleRef = useRef<HTMLHeadingElement>(null)
-  const closing = useRef(0)
-  const [open, setOpen] = useState(false)
   // Namnen på de brickor som ligger med baksidan upp.
   const [turned, setTurned] = useState<ReadonlySet<string>>(new Set())
-  const titleId = useId()
+  // Nästa gång bladet öppnas ligger alla brickor med framsidan upp igen.
+  const sheet = useSheet(useCallback(() => setTurned(new Set()), []))
 
   const turn = (name: string) =>
     setTurned((before) => {
@@ -71,57 +66,11 @@ export function TechBanner() {
       return after
     })
 
-  const show = useCallback(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    clearTimeout(closing.current)
-    if (!dialog.open) {
-      dialog.showModal()
-      // Fokus börjar på bladets rubrik, så att en skärmläsare läser upp vad som har öppnats.
-      titleRef.current?.focus()
-      // Läser av ett mått, så att bladet först ritas nedanför fönstret och sedan glider upp därifrån.
-      void dialog.offsetHeight
-    }
-    dialog.toggleAttribute('data-shown', true)
-    setOpen(true)
-  }, [])
-
-  const hide = useCallback(() => {
-    const dialog = dialogRef.current
-    if (!dialog?.open) return
-    dialog.toggleAttribute('data-shown', false)
-    setOpen(false)
-    // Bladet stängs på riktigt först när det har glidit ner. Då går fokus tillbaka till banderollen.
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    clearTimeout(closing.current)
-    closing.current = window.setTimeout(
-      () => {
-        dialog.close()
-        // Nästa gång bladet öppnas ligger alla brickor med framsidan upp igen.
-        setTurned(new Set())
-      },
-      calm ? CLOSE_CALM_MILLISECONDS : CLOSE_MILLISECONDS,
-    )
-  }, [])
-
-  useEffect(() => () => clearTimeout(closing.current), [])
-
-  // Escape ska låta bladet glida ner i stället för att försvinna direkt.
-  const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
-    event.preventDefault()
-    hide()
-  }
-
-  // Ett klick på slöjan utanför bladet träffar själva dialogen, inte något i den.
-  const onDialogClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === event.currentTarget) hide()
-  }
-
   return (
     <div className="techband">
       <div className="techband__head">
         <h3 className="techband__title">Tekniker jag bygger med</h3>
-        <button type="button" className="techband__more" aria-haspopup="dialog" aria-expanded={open} onClick={show}>
+        <button type="button" className="techband__more" aria-haspopup="dialog" aria-expanded={sheet.open} onClick={sheet.show}>
           Visa alla
           <svg viewBox="0 0 12 12" aria-hidden="true">
             <path d="M2.5 7.5 6 4l3.5 3.5" />
@@ -130,7 +79,7 @@ export function TechBanner() {
       </div>
 
       {/* Banderollen går också att trycka på. Skärmläsare och tangentbord har knappen ovanför. */}
-      <div className="techband__strip" aria-hidden="true" onClick={show}>
+      <div className="techband__strip" aria-hidden="true" onClick={sheet.show}>
         <div className="techband__track" style={{ '--copies': COPIES, '--count': TECHS.length } as CSSProperties}>
           {Array.from({ length: COPIES }, (_, copy) => (
             <span key={copy} className="techband__run">
@@ -145,46 +94,35 @@ export function TechBanner() {
         </div>
       </div>
 
-      <dialog ref={dialogRef} className="techsheet" aria-labelledby={titleId} onCancel={onCancel} onClick={onDialogClick}>
-        <div className="techsheet__inner">
-          <header className="techsheet__head">
-            <div>
-              <h3 ref={titleRef} id={titleId} className="techsheet__title" tabIndex={-1}>
-                Tekniker jag bygger med
-              </h3>
-              <p className="techsheet__hint">Tryck på en teknik, så vänder den sig och visar vad jag kan i den.</p>
-            </div>
-            <button type="button" className="techsheet__close" aria-label="Stäng" onClick={hide}>
-              <svg viewBox="0 0 12 12" aria-hidden="true">
-                <path d="m2.5 2.5 7 7m0-7-7 7" />
-              </svg>
-            </button>
-          </header>
-
-          <ul className="techsheet__grid">
-            {TECHS.map((tech, index) => {
-              const back = turned.has(tech.name)
-              return (
-                <li key={tech.name} style={{ ...order(index), ...brand(tech) }}>
-                  <button type="button" className="techsheet__tile" aria-expanded={back} onClick={() => turn(tech.name)}>
-                    <span className="techsheet__face" aria-hidden={back}>
-                      <TechLogo tech={tech} />
-                      <strong>{tech.name}</strong>
-                      <span>{tech.use}</span>
-                      <TurnMark />
-                    </span>
-                    <span className="techsheet__face techsheet__face--back" aria-hidden={!back}>
-                      <strong>{tech.name}</strong>
-                      <span>{tech.can}</span>
-                      <TurnMark />
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </dialog>
+      <Sheet
+        sheet={sheet}
+        className="techsheet"
+        title="Tekniker jag bygger med"
+        hint="Tryck på en teknik, så vänder den sig och visar vad jag kan i den."
+      >
+        <ul className="techsheet__grid">
+          {TECHS.map((tech, index) => {
+            const back = turned.has(tech.name)
+            return (
+              <li key={tech.name} style={{ ...order(index), ...brand(tech) }}>
+                <button type="button" className="techsheet__tile" aria-expanded={back} onClick={() => turn(tech.name)}>
+                  <span className="techsheet__face" aria-hidden={back}>
+                    <TechLogo tech={tech} />
+                    <strong>{tech.name}</strong>
+                    <span>{tech.use}</span>
+                    <TurnMark />
+                  </span>
+                  <span className="techsheet__face techsheet__face--back" aria-hidden={!back}>
+                    <strong>{tech.name}</strong>
+                    <span>{tech.can}</span>
+                    <TurnMark />
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </Sheet>
     </div>
   )
 }
