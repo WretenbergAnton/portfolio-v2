@@ -46,6 +46,23 @@ function paddingToCentre(x: number, y: number, mapWidth: number, mapHeight: numb
   }
 }
 
+/** Adressen som kartans stil, rutor och typsnitt hämtas från. */
+const MAPBOX = 'https://api.mapbox.com'
+
+/**
+ * Öppnar förbindelsen till Mapbox redan medan biblioteket hämtas, så att kartans stil kan hämtas
+ * direkt när biblioteket har kommit. Kartan hämtar utan inloggningsuppgifter, och förbindelsen
+ * måste öppnas på samma sätt för att kunna användas.
+ */
+function connectAhead() {
+  if (document.head.querySelector(`link[rel="preconnect"][href="${MAPBOX}"]`)) return
+  const link = document.createElement('link')
+  link.rel = 'preconnect'
+  link.href = MAPBOX
+  link.crossOrigin = 'anonymous'
+  document.head.append(link)
+}
+
 /** Linjer och ringar blir grövre när globen zoomas in, så att de håller sin tyngd mot den. */
 const growing = (small: number, large: number): ExpressionSpecification => [
   'interpolate',
@@ -81,6 +98,7 @@ export function MapGlobe({ token, stage, onUnavailable }: Props) {
     let dispose = () => {}
 
     const start = async () => {
+      connectAhead()
       const [{ default: mapboxgl }] = await Promise.all([
         import('mapbox-gl'),
         import('mapbox-gl/dist/mapbox-gl.css'),
