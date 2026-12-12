@@ -1,4 +1,5 @@
-# Kontrollerar varje ändring: Oxlint, typkontroll och ett bygge av sidan.
+# Kontrollerar varje ändring: Oxlint, typkontroll, ett bygge av sidan och testerna i tests/,
+# som kör den byggda sidan i Chromium, Firefox och WebKit.
 # Bygget körs utan Mapbox-token. Sidan visar då den ritade jordgloben i stället för kartan.
 name: CI
 
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, typer och bygge
+    name: Lint, typer, bygge och tester
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,3 +35,10 @@ jobs:
 
       - name: Typkontroll och bygge
         run: npm run build
+
+      - name: Webbläsare för testerna
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      # Testerna bygger sidan en gång till, till en egen mapp, och startar den själva.
+      - name: Tester i webbläsare
+        run: npm test
