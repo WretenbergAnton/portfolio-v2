@@ -19,4 +19,8 @@ const earlyTheme = (): Plugin => ({
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), earlyTheme()],
+  build: {
+    // Två sidor: startsidan, och sidan om mig som ligger på /om/.
+    rolldownOptions: { input: ['index.html', 'om/index.html'] },
+  },
 })

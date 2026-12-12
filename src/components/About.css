@@ -1,0 +1,296 @@
+/*
+ * Sidan om mig: porträttet till vänster och texten till höger, mitt i fönstret. Rubrikens utseende
+ * står i Section.css.
+ */
+
+.about {
+  display: grid;
+  align-items: center;
+  /* Sidan fyller fönstret, så att sidfoten börjar under det. */
+  min-height: 100svh;
+  /* Arket slutar här, med rundade hörn över sidfotens himmel (Footer.css). */
+  border-radius: 0 0 var(--sheet-radius) var(--sheet-radius);
+  /* När mejlmenyn stängs ligger delen kvar överst tills slöjan bakom menyn har tonat bort. */
+  transition: z-index 0s 0.25s;
+}
+
+/* Medan mejlmenyn är öppen ligger delen över headern, så att slöjan bakom menyn täcker hela sidan. */
+.about:has(.contact__veil[data-open='true']) {
+  z-index: 15;
+  transition-delay: 0s;
+}
+
+/* Luft upptill för headern, som svävar över sidan. */
+.about .section__inner {
+  width: 100%;
+  padding-top: clamp(6.5rem, 15vh, 9rem);
+  padding-bottom: clamp(4.5rem, 11vh, 7rem);
+}
+
+.about__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+}
+
+/*
+ * Porträttet. Ramen runt det ger rummet som det vrids i, och är lika stor som bilden så att
+ * blänket hamnar där pekaren är. Bilden är 526 pixlar bred, så den visas inte mycket större än så.
+ */
+
+.portrait {
+  justify-self: center;
+  width: min(100%, 20rem);
+  perspective: 68rem;
+}
+
+/* Det som vrids: plattan, bilden och brickan, på var sitt djup. */
+.portrait__card {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  transform-style: preserve-3d;
+}
+
+/* Plattan bakom bilden, i sidans två accentfärger. Den ligger snett och en bit in i rummet. */
+.portrait__plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  transform: translateZ(-2.75rem) translate(0.85rem, -0.7rem) rotate(5deg);
+}
+
+/* Bilden har ytans färg tills den har hämtats, så att kortet finns där från början. */
+.portrait__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 1.75rem;
+  background: var(--surface);
+  box-shadow: 0 2.6rem 3.6rem -2.4rem color-mix(in srgb, var(--shadow) 70%, transparent);
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Blänket i bilden där pekaren är, som på ett blankt fotopapper. Syns bara medan bilden vrids. */
+.portrait__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  background: radial-gradient(
+    18rem circle at var(--shine-x, 50%) var(--shine-y, 0%),
+    rgb(255 255 255 / 0.2),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.portrait[data-tilting] .portrait__sheen {
+  opacity: 1;
+}
+
+/* Brickan framför bilden: var jag står just nu, med en grön prick framför. */
+.portrait__tag {
+  position: absolute;
+  bottom: -1.05rem;
+  left: -1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem 0.55rem 0.85rem;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: var(--card-raised);
+  box-shadow: var(--card-drop);
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateZ(2.25rem);
+}
+
+.portrait__tag::before {
+  flex: none;
+  width: 0.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card-good);
+  content: '';
+}
+
+/* Texten */
+
+.about__text {
+  max-width: 40rem;
+}
+
+.about__more {
+  max-width: 36rem;
+  margin-top: 1rem;
+  color: var(--text-soft);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+/* Kontaktknappen och länken till projekten på startsidan. */
+.about__actions {
+  /* Över resten av texten, så att mejlmenyn och slöjan bakom den hamnar ovanpå. */
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.6rem;
+  margin-top: clamp(1.5rem, 3.5vh, 2.2rem);
+}
+
+.about__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.about__link svg {
+  width: 0.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.about__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Det kortaste om mig. Raden läggs om efter sin egen bredd, inte efter fönstrets. */
+.about__facts {
+  margin-top: clamp(1.7rem, 4vh, 2.5rem);
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hairline);
+  container-type: inline-size;
+}
+
+.about__facts dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem clamp(1.25rem, 4cqw, 2.25rem);
+}
+
+.about__facts dt {
+  margin-bottom: 0.25rem;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+
+.about__facts dd {
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+@container (max-width: 30rem) {
+  .about__facts dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Rörelsen, för den som inte har bett om mindre rörelse. Rubriken, ingressen och bilden står där
+ * från första bilden, och resten tonar in runt dem: det största på sidan räknas annars som visat
+ * först när intoningen är klar.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .about__text > :not(h1, .section__lead) {
+    animation: about-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .about__more {
+    animation-delay: 0.08s;
+  }
+
+  .about__actions {
+    animation-delay: 0.16s;
+  }
+
+  .about__facts {
+    animation-delay: 0.24s;
+  }
+
+  .portrait__card {
+    transition: transform 1s var(--spring);
+  }
+
+  .portrait__tag {
+    animation: about-tag 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s backwards;
+  }
+
+  /* Pekaren är över porträttet: det följer den, snabbare än det rör sig annars. */
+  .portrait[data-tilting] .portrait__card {
+    transform: rotateX(calc(var(--py, 0) * -5deg)) rotateY(calc(var(--px, 0) * 6deg));
+    transition-duration: 0.35s;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@keyframes about-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes about-tag {
+  from {
+    opacity: 0;
+    transform: translateZ(2.25rem) translateY(0.6rem);
+  }
+}
+
+/*
+ * Breda fönster: porträttet står lite vridet mot texten och lutat bakåt. Det fälls in i den
+ * ställningen när sidan visas.
+ */
+@media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
+  .portrait:not([data-tilting]) .portrait__card {
+    transform: rotateY(13deg) rotateX(4deg);
+  }
+
+  .portrait__card {
+    animation: about-fold 1.1s var(--spring) backwards;
+  }
+}
+
+@keyframes about-fold {
+  from {
+    transform: translateY(1.5rem) rotateY(32deg) rotateX(9deg);
+  }
+}
+
+/* Smalare fönster: porträttet över texten, i linje med den, och brickan innanför bildens kant. */
+@media (max-width: 59.999rem) {
+  .about {
+    align-items: start;
+  }
+
+  .about__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(3.25rem, 9vw, 4rem);
+  }
+
+  .portrait {
+    justify-self: start;
+    width: min(100%, 16rem);
+  }
+
+  .portrait__tag {
+    left: 0.9rem;
+  }
+}
