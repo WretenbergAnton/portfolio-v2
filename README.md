@@ -8,6 +8,8 @@
 
 Jag designar och bygger appar och hemsidor. Det här är koden till min portfolio: en sida som visar hur jag arbetar i stället för att bara beskriva det.
 
+**Sidan ligger på [antonwretenberg.vercel.app](https://antonwretenberg.vercel.app).**
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.webp">
   <img src="docs/hero-light.webp" alt="Sidans första vy: rubriken Jag designar och bygger appar och hemsidor, bredvid en telefon med jordgloben på skärmen">
@@ -65,11 +67,11 @@ Sidan körs sedan på http://localhost:5173, och sidan om mig på http://localho
 
 Jordgloben i telefonen är en karta från [Mapbox](https://www.mapbox.com/). Kopiera `.env.example` till `.env.local` och fyll i en publik token (börjar med `pk.`). `.env.local` checkas inte in. Utan token visas en ritad jordglob i stället.
 
-När sidan publiceras ska `VITE_MAPBOX_TOKEN` sättas där den byggs. Använd då en egen token som är begränsad till sidans adress, inte kontots standardtoken.
+Den publicerade sidan byggs hos Vercel, och där är `VITE_MAPBOX_TOKEN` satt bland projektets inställningar. Använd där en egen token som är begränsad till sidans adress, inte kontots standardtoken.
 
 ### Delningsbilden
 
-När någon delar sidans länk visas `public/og.jpg`. Länken till bilden måste vara en fullständig adress, så sätt `VITE_SITE_URL` till sidans adress där den byggs, till exempel `https://example.com`. Utan den går sidan att bygga, men bilden följer inte med när länken delas.
+När någon delar sidans länk visas `public/og.jpg`. Länken till bilden måste vara en fullständig adress, så sätt `VITE_SITE_URL` till sidans adress där den byggs, till exempel `https://example.com`. Utan den går sidan att bygga, men bilden följer inte med när länken delas. Hos Vercel är den satt till sidans adress.
 
 ## Kommandon
 
@@ -153,10 +155,11 @@ Testerna behöver webbläsarna, som hämtas en gång med `npx playwright install
 - `.github/workflows/ci.yml` – kontrollerna som körs vid varje ändring
 - `docs/` – bilderna i den här filen
 - `public/` – statiska filer: favicon och bilden som visas när länken delas
-- `.env` – adressen där sidan ligger, som delningsbilden behöver. Tom tills sidan är publicerad
+- `.env` – adressen där sidan ligger, som delningsbilden behöver. Tom här, eftersom den sätts där sidan byggs
+- `vercel.json` – hur länge besökarens webbläsare får spara sidans filer när den ligger på Vercel
 
 </details>
 
 ## Vad som är kvar
 
-Det som återstår innan sidan publiceras står som [ärenden](https://github.com/WretenbergAnton/portfolio-v2/issues), samlade under milstolpen [v1.0.0 – Launch](https://github.com/WretenbergAnton/portfolio-v2/milestone/3).
+Sidan är publicerad. Det som återstår står som [ärenden](https://github.com/WretenbergAnton/portfolio-v2/issues), samlade under milstolpen [v1.0.0 – Launch](https://github.com/WretenbergAnton/portfolio-v2/milestone/3).
