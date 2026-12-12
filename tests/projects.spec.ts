@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { openPage, scrollTo } from './support'
 
 /**
- * Projekten: stora rutor som läggs på hög när man scrollar, bilderna i Filmbläddrarens ruta och
+ * Projekten: stora rutor som läggs på hög när man scrollar, bilderna i Reelbases ruta och
  * bladet om Zero som glider upp från dess ruta.
  */
 
@@ -76,7 +76,7 @@ test('en ruta som lutar sig mot pekaren ligger kvar på sin plats i högen', asy
   test.skip(isMobile, 'Rutorna lutar sig bara mot en pekare som kan sväva')
   await openPage(page)
   await scrollTo(page, await arrival(page, 2))
-  await expect.poll(() => onTop(page)).toBe('Filmbläddraren')
+  await expect.poll(() => onTop(page)).toBe('Reelbase')
 
   const card = cards(page).nth(2)
   const box = (await card.boundingBox())!
@@ -87,10 +87,10 @@ test('en ruta som lutar sig mot pekaren ligger kvar på sin plats i högen', asy
   expect(order).toEqual([1, 2, 3, 4])
 })
 
-test('Filmbläddrarens ruta visar sidan i två fönster och en telefon', async ({ page }) => {
+test('Reelbases ruta visar sidan i två fönster och en telefon', async ({ page }) => {
   await openPage(page)
   await scrollTo(page, await arrival(page, 2))
-  const card = cards(page).filter({ has: page.getByRole('heading', { name: 'Filmbläddraren', exact: true }) })
+  const card = cards(page).filter({ has: page.getByRole('heading', { name: 'Reelbase', exact: true }) })
 
   // De tre bilderna har laddats i sin fulla storlek.
   const pictures = [
@@ -123,7 +123,7 @@ test('den som går bakåt med tangentbordet till en ruta som ligger under får f
   await scrollTo(page, await arrival(page, 3))
   await expect.poll(() => onTop(page)).toBe('Tipsly')
 
-  // Länken står i Filmbläddrarens ruta, som nu ligger under Tipsly.
+  // Länken står i Reelbases ruta, som nu ligger under Tipsly.
   const link = page.getByRole('link', { name: /Öppna sidan/ })
   await link.focus()
   await expect
@@ -135,7 +135,7 @@ test('den som går bakåt med tangentbordet till en ruta som ligger under får f
       }),
     )
     .toBe(true)
-  expect(await onTop(page)).toBe('Filmbläddraren')
+  expect(await onTop(page)).toBe('Reelbase')
 })
 
 test('bladet om Zero öppnas med tangentbordet från rutans knapp, och Escape stänger det', async ({ page }) => {

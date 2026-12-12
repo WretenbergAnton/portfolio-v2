@@ -25,11 +25,11 @@ Jag designar och bygger appar och hemsidor. Det här är koden till min portfoli
     <td valign="top"><b>Det jag kan.</b> Sju rutor som var och en är byggd med det den handlar om: kontrast som räknas ut i webbläsaren, en karta ritad i kod, kort som rör sig med en fjäderkurva och en layout som läggs om med container queries.</td>
   </tr>
   <tr>
-    <td><img src="docs/projects.webp" alt="Projekten: Filmbläddrarens ruta överst i högen, med sidan i två fönster och en telefon"></td>
+    <td><img src="docs/projects.webp" alt="Projekten: Reelbases ruta överst i högen, med sidan i två fönster och en telefon"></td>
     <td><img src="docs/footer.webp" alt="Sidans slut: jorden vid horisonten mot en stjärnhimmel, och under den en tecknad apa som hänger i en ring"></td>
   </tr>
   <tr>
-    <td valign="top"><b>Projekt.</b> Fyra stora rutor som läggs på hög när man scrollar, så att överkanten på de förra sticker fram bakom. SeventyFive står som tre telefoner i en solfjäder och Filmbläddraren i två fönster och en telefon. Zeros ruta öppnar ett blad med mer om hur den är byggd.</td>
+    <td valign="top"><b>Projekt.</b> Fyra stora rutor som läggs på hög när man scrollar, så att överkanten på de förra sticker fram bakom. SeventyFive står som tre telefoner i en solfjäder och Reelbase i två fönster och en telefon. Zeros ruta öppnar ett blad med mer om hur den är byggd.</td>
     <td valign="top"><b>Kontakt och sidfot.</b> Ett visitkort som står vridet i rummet och följer pekaren. Sidan slutar i rymden, där jorden stiger upp vid horisonten. Allra längst ner hoppar en apa upp i en ring, och hela sidan åker ner under dess tyngd.</td>
   </tr>
 </table>

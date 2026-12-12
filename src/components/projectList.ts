@@ -1,6 +1,6 @@
-import movieHome from '../assets/projects/filmbladdraren/home.webp'
-import moviePhone from '../assets/projects/filmbladdraren/phone.webp'
-import movieStats from '../assets/projects/filmbladdraren/stats.webp'
+import movieHome from '../assets/projects/reelbase/home.webp'
+import moviePhone from '../assets/projects/reelbase/phone.webp'
+import movieStats from '../assets/projects/reelbase/stats.webp'
 import gymLog from '../assets/projects/seventyfive/gym-log.webp'
 import home from '../assets/projects/seventyfive/home.webp'
 import runMap from '../assets/projects/seventyfive/run-map.webp'
@@ -84,7 +84,7 @@ export const PICTURE_SIZE = { width: 840, height: 840 }
 
 /**
  * Projekten, i den ordning de läggs på hög. SeventyFives skärmbilder kommer från appens egen webbplats,
- * och Filmbläddrarens är tagna ur sidan själv.
+ * och Reelbases är tagna ur sidan själv.
  * Utkast – lägg till, ta bort och skriv om så att texterna stämmer med hur du har arbetat.
  */
 export const PROJECTS: Project[] = [
@@ -156,7 +156,7 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    name: 'Filmbläddraren',
+    name: 'Reelbase',
     kind: 'Webbapp med eget API',
     text: 'Över 15 000 filmer går att söka, filtrera och se i diagram över genrer och utgivningsår. Sidan hämtar allt ur ett GraphQL-API som jag också har byggt, med inloggning via OAuth.',
     stack: ['JavaScript', 'GraphQL', 'OAuth 2.0'],
@@ -167,15 +167,15 @@ export const PROJECTS: Project[] = [
     shots: {
       back: {
         image: movieStats,
-        alt: 'Filmbläddrarens statistiksida, med ett linjediagram över filmer per år och stapeldiagram över genrer',
+        alt: 'Reelbases statistiksida, med ett linjediagram över filmer per år och stapeldiagram över genrer',
       },
       front: {
         image: movieHome,
-        alt: 'Filmbläddrarens startsida, med en utvald film överst och en rad med populära filmer',
+        alt: 'Reelbases startsida, med en utvald film överst och en rad med populära filmer',
       },
       phone: {
         image: moviePhone,
-        alt: 'En film i Filmbläddraren på en telefon, med trailer, betyg, handling och skådespelare',
+        alt: 'En film i Reelbase på en telefon, med trailer, betyg, handling och skådespelare',
       },
     },
   },
