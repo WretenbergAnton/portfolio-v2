@@ -56,8 +56,11 @@
   transition: z-index 0s 0.25s;
 }
 
-/* Helt borttonad ska texten inte heller gå att klicka på eller tabba till. */
-.hero[data-zoomed] .hero__about {
+/*
+ * Helt borttonad ska menyn inte gå att klicka på eller tabba till. Rubriken och texten finns kvar
+ * för skärmläsare, på samma sätt som när de har scrollats ur bild.
+ */
+.hero[data-zoomed] .hero__about .contact {
   visibility: hidden;
 }
 
