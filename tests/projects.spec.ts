@@ -4,7 +4,7 @@ import { openPage, scrollTo } from './support'
 
 /**
  * Projekten: stora rutor som läggs på hög när man scrollar, bilderna i Reelbases ruta och
- * bladet om Zero som glider upp från dess ruta.
+ * bladet om Zero som glider upp från dess ruta, med orben och bilderna ur programmet.
  */
 
 const cards = (page: Page) => page.locator('.stack > .project')
@@ -28,6 +28,9 @@ const pile = (page: Page) =>
       depth: Number(getComputedStyle(card).getPropertyValue('--depth')),
     })),
   )
+
+/** Orben ritas med WebGL. Där det inte finns, som i en del webbläsare utan skärm, står bilden av den kvar. */
+const hasWebGL = (page: Page) => page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl')))
 
 /** Namnet på projektet i den ruta som syns mitt i fönstret. */
 const onTop = (page: Page) =>
@@ -154,7 +157,7 @@ test('bladet om Zero öppnas med tangentbordet från rutans knapp, och Escape st
   const picture = sheet.getByRole('img', { name: /Zeros orb/ })
   await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(840)
   await expect(sheet.getByRole('heading', { name: 'Från röst till svar' })).toBeVisible()
-  await expect(sheet.getByText('Lyssnar', { exact: true })).toBeVisible()
+  await expect(sheet.locator('.detail__steps').getByText('Lyssnar', { exact: true })).toBeVisible()
 
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
@@ -166,7 +169,7 @@ test('ett tryck på scenen i Zeros ruta öppnar bladet, och krysset stänger det
   await openPage(page)
   const card = cards(page).filter({ has: page.getByRole('heading', { name: 'Zero', exact: true }) })
   await expect(card.getByRole('img', { name: /Zeros orb/ })).toBeVisible()
-  // Själva bilden vrider sig hela tiden, så trycket görs på scenen den står på.
+  // Orben ritas över bilden, så trycket görs på scenen de står på.
   await card.locator('.project__stage').click()
 
   const sheet = page.getByRole('dialog', { name: 'Zero' })
@@ -175,8 +178,60 @@ test('ett tryck på scenen i Zeros ruta öppnar bladet, och krysset stänger det
   await expect(sheet).toBeHidden()
 })
 
+test('bladet om Zero visar bilder ur programmet och hur det är byggt', async ({ page }) => {
+  await openPage(page)
+  await page.getByRole('button', { name: 'Visa detaljer om Zero' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Zero' })
+  await expect(sheet).toBeVisible()
+
+  await expect(sheet.getByRole('heading', { name: 'Det han visar' })).toBeVisible()
+  for (const name of [/^Zeros jordglob/, /^Saturnus/, /^Zeros stjärnkarta/]) {
+    const picture = sheet.getByRole('img', { name })
+    await picture.scrollIntoViewIfNeeded()
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(1600)
+  }
+  await expect(sheet.getByRole('heading', { name: 'Så är det byggt' })).toBeVisible()
+  await expect(sheet.locator('.detail__build > li')).toHaveCount(8)
+
+  // Ingenting på bladet är bredare än bladet.
+  const tooWide = await sheet.evaluate((dialog) =>
+    [dialog, ...dialog.querySelectorAll('*')].some((element) => element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0),
+  )
+  expect(tooWide).toBe(false)
+})
+
+test('orben på bladet ritas levande, och knapparna under den byter vad Zero gör', async ({ page }) => {
+  await openPage(page)
+  test.skip(!(await hasWebGL(page)), 'Utan WebGL står bilden av orben kvar')
+  await page.getByRole('button', { name: 'Visa detaljer om Zero' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Zero' })
+
+  // Knapparna kommer fram när orben har ritat sin första bild.
+  const states = sheet.getByRole('group', { name: 'Vad Zero gör' })
+  await expect(states).toBeVisible()
+  await expect(sheet.locator('.orb')).toHaveAttribute('data-live', '')
+  await expect(states.getByRole('button', { name: 'Vilar' })).toHaveAttribute('aria-pressed', 'true')
+
+  await states.getByRole('button', { name: 'Pratar' }).click()
+  await expect(states.getByRole('button', { name: 'Pratar' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(states.getByRole('button', { name: 'Vilar' })).toHaveAttribute('aria-pressed', 'false')
+  // Knapparna hör till bladet: ett tryck på dem stänger det inte.
+  await expect(sheet).toBeVisible()
+})
+
 test.describe('med mindre rörelse', () => {
   test.use({ reducedMotion: 'reduce' })
+
+  test('orben står still som en bild, utan knappar', async ({ page }) => {
+    await openPage(page)
+    await page.getByRole('button', { name: 'Visa detaljer om Zero' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Zero' })
+    const picture = sheet.getByRole('img', { name: /Zeros orb/ })
+    await expect(picture).toBeVisible()
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(840)
+    await expect(sheet.locator('.orb')).not.toHaveAttribute('data-live')
+    await expect(sheet.getByRole('group', { name: 'Vad Zero gör' })).toHaveCount(0)
+  })
 
   test('rutorna ligger efter varandra, utan hög', async ({ page }) => {
     await openPage(page)
