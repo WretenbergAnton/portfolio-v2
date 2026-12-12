@@ -31,12 +31,19 @@ for (const scheme of ['light', 'dark'] as const) {
       }
     })
 
-    test('axe hittar inga fel med teknikbladet eller mejlmenyn öppen', async ({ page }) => {
+    test('axe hittar inga fel med ett blad eller mejlmenyn öppen', async ({ page }) => {
       await openPage(page)
       await page.getByRole('button', { name: 'Visa alla' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await page.waitForTimeout(400)
       expect(await violations(page), 'teknikbladet').toEqual([])
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toBeHidden()
+
+      await page.getByRole('button', { name: 'Visa detaljer om Zero' }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await page.waitForTimeout(400)
+      expect(await violations(page), 'bladet om Zero').toEqual([])
       await page.keyboard.press('Escape')
       await expect(page.getByRole('dialog')).toBeHidden()
 
