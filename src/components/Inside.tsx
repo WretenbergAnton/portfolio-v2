@@ -87,8 +87,10 @@ export function Inside({ globeRef, stage, goTo }: Props) {
   if (inside && !mapWanted) setMapWanted(true)
 
   // Den som tabbar till flikarna innan man har scrollat in ser dem inte. Då scrollas sidan dit.
+  // Det görs i nästa bild: webbläsaren scrollar själv fram det som får fokus, och på smala skärmar
+  // avbryter det annars scrollningen hit.
   const reveal = () => {
-    if ((stage.shown()?.inside ?? 0) < 1) goTo(0)
+    if ((stage.shown()?.inside ?? 0) < 1) requestAnimationFrame(() => goTo(0))
   }
 
   return (
