@@ -12,6 +12,11 @@
   --rise: 1;
 
   position: relative;
+  /*
+   * Firefox räknar med hur tacket och jorden flyttas när den håller sidan på plats medan
+   * innehållet ändras (scroll anchoring), och drar då sidan en bit från botten när de går upp.
+   */
+  overflow-anchor: none;
   /* Under arket ovanför, vars rundade hörn skjuter in över himlen. */
   z-index: 1;
   margin-top: calc(var(--sheet-radius) * -1);
